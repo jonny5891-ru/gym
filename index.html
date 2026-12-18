@@ -3,264 +3,441 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<meta name="theme-color" content="#111418">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Тренировки">
-<title>Моя программа</title>
+<meta name="theme-color" content="#0f1115">
+<title>Моя тренировка</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon.png">
 <style>
-:root{--bg:#111418;--card:#1b2027;--line:#2a313b;--txt:#e8ecf1;--mut:#8b96a5;--acc:#ff7a45;--ok:#3ecf8e;}
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
-body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;padding-bottom:calc(70px + env(safe-area-inset-bottom));}
-header{padding:18px 16px 6px;}
-header h1{font-size:22px;font-weight:700}
-header p{color:var(--mut);font-size:13px;margin-top:3px}
-.chips{display:flex;gap:8px;padding:12px 16px;overflow-x:auto;}
-.chip{flex:0 0 auto;padding:8px 14px;border-radius:20px;background:var(--card);color:var(--mut);font-size:14px;font-weight:600;border:1px solid var(--line);}
-.chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
-main{padding:0 16px 20px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
-.card .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.card .name{font-size:15px;font-weight:600;line-height:1.3}
-.card .scheme{color:var(--acc);font-size:13px;font-weight:700;white-space:nowrap}
-.mus{display:inline-block;margin-top:4px;font-size:11px;color:var(--mut);background:#232a33;border-radius:8px;padding:2px 8px}
-.sets{display:flex;gap:8px;margin-top:12px;align-items:center}
-.winp{background:#232a33;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:8px 10px;font-size:15px;width:86px}
+:root{--bg:#0f1115;--card:#1a1e26;--card2:#222835;--line:#2c3340;--txt:#e8ebf0;--dim:#8b93a1;--acc:#ff6b35;--acc2:#4fc3f7;--ok:#4caf50}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:15px;line-height:1.45}
+body{padding-bottom:90px}
+.hdr{padding:14px 16px 6px;font-size:20px;font-weight:700}
+.sub{padding:0 16px 10px;color:var(--dim);font-size:13px}
+.page{display:none;padding:0 14px}
+.page.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.exname{font-weight:600;font-size:15px}
+.exmeta{color:var(--dim);font-size:12.5px;margin-top:2px}
+.setrow{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.winp{width:72px;background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:7px 8px;font-size:15px}
 .winp:focus{outline:none;border-color:var(--acc)}
-.wlbl{font-size:11px;color:var(--mut);margin-right:2px}
-.sq{width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:#232a33;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--mut);flex:0 0 auto}
-.sq.on{background:var(--ok);border-color:var(--ok);color:#fff}
-.note{font-size:12px;color:var(--mut);margin-top:10px;line-height:1.5}
-.hint{font-size:12px;color:var(--mut);margin-top:8px}
-.btn{display:block;width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-size:14px;font-weight:600;margin-top:6px}
-.btn.warn{color:#ff9b7a}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th{color:var(--mut);font-weight:600;text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);font-size:11px;text-transform:uppercase;letter-spacing:.04em}
-td{padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.35}
-td.k{font-weight:600}
-.num{color:var(--acc);font-weight:700;white-space:nowrap}
-.sect{font-size:16px;font-weight:700;margin:18px 0 8px}
-.sect:first-child{margin-top:6px}
-ul.tick{list-style:none;margin:4px 0 0}
-ul.tick li{padding:9px 0 9px 26px;border-bottom:1px solid var(--line);font-size:14px;line-height:1.4;position:relative}
-ul.tick li:last-child{border-bottom:none}
-ul.tick li::before{content:'';position:absolute;left:0;top:12px;width:16px;height:16px;border-radius:6px;border:1px solid var(--line);background:#232a33}
-ul.tick li.on::before{background:var(--ok);border-color:var(--ok)}
-ul.tick li.on{color:var(--mut);text-decoration:line-through}
-details{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;padding:0 14px}
-details summary{padding:13px 0;font-weight:600;font-size:14px;list-style:none}
-details summary::-webkit-details-marker{display:none}
-details[open] summary{border-bottom:1px solid var(--line)}
-details .inner{padding:10px 0 4px}
-.wrow{display:flex;gap:8px;align-items:center;margin-bottom:8px}
-.wrow input[type=number]{background:#232a33;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:10px;font-size:16px;width:110px}
-.logrow{display:flex;justify-content:space-between;padding:9px 2px;border-bottom:1px solid var(--line);font-size:14px}
-.logrow b{color:var(--acc)}
-.nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#161a20;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);}
-.nav button{flex:1;background:none;border:none;color:var(--mut);font-size:11px;font-weight:600;padding:10px 0 12px;display:flex;flex-direction:column;align-items:center;gap:3px}
-.nav button span.ic{font-size:20px;line-height:1}
-.nav button.on{color:var(--acc)}
-svg.spark{width:100%;height:90px;margin-top:8px}
-.empty{color:var(--mut);font-size:14px;padding:16px 0}
+.unit{color:var(--dim);font-size:12px}
+.setbtn{min-width:40px;height:36px;border-radius:9px;border:1px solid var(--line);background:var(--card2);color:var(--dim);font-weight:700;font-size:13px}
+.setbtn.done{background:var(--ok);border-color:var(--ok);color:#fff}
+.note{color:var(--dim);font-size:13px}
+.btn{display:block;width:100%;padding:12px;border:none;border-radius:12px;background:var(--acc);color:#fff;font-size:15px;font-weight:700;margin-top:6px}
+.btn2{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+.btnok{background:var(--ok)}
+input[type=date],select{background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:8px;font-size:15px;max-width:100%}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px}
+th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
+th{color:var(--dim);font-weight:600}
+.num{white-space:nowrap;font-variant-numeric:tabular-nums}
+.tot td{font-weight:700;border-top:2px solid var(--line)}
+.hint{color:var(--dim);font-size:12.5px;margin-top:6px}
+canvas{width:100%;height:220px;display:block;margin-top:10px}
+details{margin-top:10px}
+summary{cursor:pointer;color:var(--acc2);font-size:14px;font-weight:600}
+.hitem{border-bottom:1px solid var(--line);padding:10px 0}
+.hitem:last-child{border-bottom:none}
+.hdate{font-weight:700;font-size:14px}
+.hday{color:var(--acc);font-size:13px;font-weight:600}
+.hline{color:var(--dim);font-size:13px;margin-top:3px}
+.navbar{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:50}
+.navbtn{flex:1;text-align:center;color:var(--dim);font-size:11px;padding:4px 2px}
+.navbtn.on{color:var(--acc)}
+.navbtn .ic{font-size:20px;display:block}
+.row2{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.row2>div{flex:1;min-width:120px}
+label{display:block;color:var(--dim);font-size:12px;margin-bottom:4px}
+label.chk{display:flex;color:var(--txt);font-size:14px;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.del{color:#e57373;font-size:12px;cursor:pointer;text-decoration:underline}
+.flex{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 </style>
 </head>
 <body>
-<header>
-  <h1>Моя программа</h1>
-  <p id="sub">Full body · 3 раза в неделю</p>
-</header>
-<main id="view"></main>
-<nav class="nav">
-  <button class="on" data-t="train"><span class="ic">&#127947;</span>Тренировки</button>
-  <button data-t="food"><span class="ic">&#127869;</span>Питание</button>
-  <button data-t="cart"><span class="ic">&#128722;</span>Корзина</button>
-  <button data-t="prog"><span class="ic">&#128200;</span>Вес</button>
-</nav>
+<div class="hdr" id="pgtitle">Тренировка</div>
+<div class="sub" id="pgsub"></div>
+
+<div class="page" id="p_mon"></div>
+<div class="page" id="p_home1"></div>
+<div class="page" id="p_wed"></div>
+<div class="page" id="p_home2"></div>
+<div class="page" id="p_fri"></div>
+<div class="page" id="p_food"></div>
+<div class="page" id="p_cart"></div>
+<div class="page" id="p_weight"></div>
+<div class="page" id="p_hist"></div>
+
+<div class="navbar" id="navbar"></div>
 <script>
-const DAYS={
- mon:{label:'Понедельник',accent:'грудь, спина',ex:[
-  ['Жим гантелей на наклонной скамье',4,'8–12','Грудь'],
-  ['Разведения гантелей лёжа',3,'12–15','Грудь'],
-  ['Тяга горизонтального блока широким хватом',3,'10–12','Спина'],
-  ['Жим гантелей сидя',3,'10–12','Передняя дельта'],
-  ['Разгибания рук из-за головы стоя',3,'10–15','Трицепс'],
-  ['Подъём EZ-штанги на бицепс',3,'10–15','Бицепс'],
-  ['Жим ногами в тренажёре',3,'10–12','Квадрицепс']]},
- wed:{label:'Среда',accent:'спина, плечи',ex:[
-  ['Тяга верхнего блока к груди (или подтягивания с резинкой)',4,'6–12','Спина'],
-  ['Тяга гантели в наклоне / рычажная тяга',3,'8–12','Спина'],
-  ['Тяга нижнего блока узким хватом',3,'10–12','Спина'],
-  ['Махи гантелями в стороны',3,'12–15','Средняя дельта'],
-  ['Разведения в наклоне / обратная бабочка',3,'15–20','Задняя дельта'],
-  ['Разгибания на канате',2,'10–15','Трицепс'],
-  ['Подъём гантелей на бицепс «молот»',2,'10–15','Бицепс'],
-  ['Сгибания ног лёжа',3,'12–15','Бицепс бедра'],
-  ['Подъёмы на носки',3,'15–20','Икры']]},
- fri:{label:'Пятница',accent:'плечи, грудь, руки',ex:[
-  ['Жим Арнольда',3,'8–12','Плечи'],
-  ['Жим в тренажёре на грудь',3,'10–12','Грудь'],
-  ['Тяга блока к поясу одной рукой',3,'10–12','Спина'],
-  ['Подъём штанги перед собой',2,'12–15','Передняя дельта'],
-  ['Суперсет: разгибания на канате + бицепс на нижнем блоке',3,'12–15','Трицепс + Бицепс'],
-  ['Сгибания ног лёжа',2,'12–15','Бицепс бедра'],
-  ['Разгибания ног в тренажёре',3,'12–15','Квадрицепс']]},
- home:{label:'Дома (вт/чт)',accent:'пресс и кор',ex:[
-  ['Планка',3,'40–60 с','Пресс'],
-  ['Скручивания',3,'15–20','Пресс'],
-  ['Подъём ног лёжа',3,'10–15','Пресс'],
-  ['Вакуум',3,'20–30 с','Пресс']]}
+'use strict';
+const DAYS = {
+  mon:{t:'Понедельник', s:'акцент: грудь, спина', key:'mon', ex:[
+    ['Жим гантелей на наклонной скамье','4×8–12','Грудь'],
+    ['Разведения гантелей лёжа','3×12–15','Грудь'],
+    ['Тяга горизонтального блока широким хватом','3×10–12','Спина'],
+    ['Жим гантелей сидя (плечи)','3×10–12','Передняя дельта'],
+    ['Разгибания рук из-за головы стоя','3×10–15','Трицепс'],
+    ['Подъём EZ-штанги на бицепс','3×10–15','Бицепс'],
+    ['Жим ногами в тренажёре','3×10–12','Квадрицепс']]},
+  wed:{t:'Среда', s:'акцент: спина, плечи', key:'wed', ex:[
+    ['Тяга верхнего блока к груди (или подтягивания с резинкой)','4×6–12','Спина'],
+    ['Тяга гантели в наклоне / рычажная тяга','3×8–12','Спина'],
+    ['Тяга нижнего блока узким хватом','3×10–12','Спина'],
+    ['Махи гантелями в стороны','3×12–15','Средняя дельта'],
+    ['Разведения в наклоне / обратная бабочка','3×15–20','Задняя дельта'],
+    ['Разгибания на канате (трицепс)','2×10–15','Трицепс'],
+    ['Подъём гантелей на бицепс «молот»','2×10–15','Бицепс'],
+    ['Сгибания ног лёжа','3×12–15','Бицепс бедра'],
+    ['Подъёмы на носки','3×15–20','Икры']]},
+  fri:{t:'Пятница', s:'акцент: плечи, грудь, руки', key:'fri', ex:[
+    ['Жим Арнольда','3×8–12','Плечи'],
+    ['Жим в тренажёре на грудь','3×10–12','Грудь'],
+    ['Тяга блока к поясу одной рукой','3×10–12','Спина'],
+    ['Подъём штанги перед собой','2×12–15','Передняя дельта'],
+    ['Суперсет: разгибания на канате + бицепс на нижнем блоке','3×12–15','Трицепс + Бицепс'],
+    ['Сгибания ног лёжа','2×12–15','Бицепс бедра'],
+    ['Разгибания ног в тренажёре','3×12–15','Квадрицепс']]},
+  home:{t:'Пресс дома (вт/чт)', s:'планка, скручивания, вакуум', key:'home', ex:[
+    ['Планка','3×40–60 с','Кор'],
+    ['Скручивания','3×15–20','Пресс'],
+    ['Подъём ног лёжа','3×10–15','Пресс'],
+    ['Вакуум','3×20–30 с','Кор']]}
 };
-const MEALS=[
+
+const FOOD = [
  ['Завтрак','8:00','Овсянка 70 г (сухой) на молоке 200 мл + мёд 15 г; 2 яйца; 1 банан','640','30','18','78'],
  ['Обед','13:00','Гречка 75 г (сухой); куриные бёдра без кожи 200 г; салат 200 г + 1 ч.л. масла','600','51','20','54'],
  ['Перекус','16:30','Творог 5% 200 г; яблоко; хлебец','290','35','9','20'],
  ['Перед залом','18:00','Банан + горсть орехов (~15 г)','230','4','10','26'],
- ['Протеин (шейк)','21:00','1 скуп (~30 г) на воде','110','25','2','3'],
- ['Ужин','21:30','Минтай 200 г (запечь); рис 60 г (сухой); овощи 150 г','410','36','3','54'],
- ['ИТОГО','','','2280','180','62','235']];
-const FOOD_NOTES=[
- 'Шейк на молоке вместо воды: +100 ккал → рис на ужин урезать до 50 г.',
- 'Дни отдыха: шейк не пьём (или пьём и убираем 100 г творога). Приёмы пищи — те же, без пропусков.',
- 'Крупы взвешивать СУХИМИ, до варки (75 г сухой гречки = ~220 г варёной).',
- 'Белок в каждом приёме пищи — порция размером с ладонь.',
- 'Взвешивание утром натощак 2–3 раза в неделю. Норма: −0,3–0,5 кг в неделю.',
- 'Не падает вес — минус 100–150 ккал (резать гарниры, не белок). Падает быстрее 1 кг/нед — добавить гарнир.',
- 'Сладкое: до 300 ккал в день вместо перекуса. Алкоголь — редкий.',
- 'Вода 2–2,5 л, кофе до 16:00.'];
-const SUBS=[
+ ['Протеин (шейк)','21:00','Протеин 1 скуп (~30 г) на воде','110','25','2','3'],
+ ['Ужин','21:30','Минтай 200 г (запечь); рис 60 г (сухой); овощи 150 г','410','36','3','54']];
+
+const SUBS = [
  ['Куриные бёдра 200 г','Тунец консервированный 2 банки / 2 яйца + творог / минтай 300 г'],
  ['Минтай 200 г','Курица 180 г / сардина или сайра консервированная'],
  ['Гречка, рис 60–75 г (сухой)','Макароны из твёрдых сортов 70 г / картофель 300 г / булгур'],
  ['Овсянка','Яичница из 3 яиц с овощами + хлеб'],
  ['Творог 200 г','Кефир 500 мл + 2 яйца (чуть хуже по белку)'],
  ['Банан','2 хлебца с мёдом / горсть изюма ~30 г']];
-const CART=[
- ['Куриные бёдра (с костью и кожей)','2 кг','~500 ₽'],
- ['Минтай — тушка без головы (не филе!)','1,2 кг','~420 ₽'],
- ['Творог 5% брикетом','7 × 200 г','~595 ₽'],
- ['Яйца С1','20 шт','~150 ₽'],
- ['Молоко 3,2%','1,5 л','~160 ₽'],
- ['Овсянка (Геркулес)','700 г','~100 ₽'],
- ['Гречка','900 г','~55 ₽'],
- ['Рис','500 г','~60 ₽'],
- ['Хлеб / хлебцы','—','~100 ₽'],
- ['Бананы','2 кг','~290 ₽'],
- ['Яблоки','1 кг','~115 ₽'],
- ['Овощи: капуста, морковь, огурцы','2,5 кг','~500 ₽'],
- ['Масло, орехи, мёд, мелочи','—','~350 ₽']];
-const CART_NOTES=[
- 'Филе минтая стоит 750–800 ₽/кг — вдвое дороже тушки. Разница — только позвоночник, вынимается вилкой.',
- 'Филе бедра — 430–630 ₽/кг. Обычное бедро с костью — ~250 ₽. Экономия в два раза за 2 минуты ножом.',
- 'Протеин покупается раз в месяц отдельно (~1500–2000 ₽/кг — хватит на ~30 скупов).',
- 'СТМ-бренды (Щедрый год, Светаево, Каждый день) на 20–30% дешевле брендов в Ленте и Магните.'];
-const RULES=[
- 'Прогрессия: дошёл до верхней границы повторов во всех подходах — на следующей тренировке +2,5 кг.',
- 'Отдых: база 90–120 с, изоляция 60–90 с. Разминка: 5–7 мин кардио + 1–2 разминочных подхода в первом упражнении.',
- 'Первые 2 недели — веса 70–80% от привычных.',
- 'Не хватает времени — режь изоляцию в середине (разведения, махи), а не базу.',
- '10–15 мин ходьбы на дорожке после тренировки.',
- 'Рост мышц: объём + прогрессия весов (+2,5 кг или +1–2 повтора в неделю) + близость к отказу (за 1–2 повтора).',
- 'Белок ~180 г/день и сон 7–8 часов — без этого программа не сработает.'];
 
-let S=JSON.parse(localStorage.getItem('gym')||'{}');
-function save(){localStorage.setItem('gym',JSON.stringify(S))}
-const today=()=>new Date().toISOString().slice(0,10);
-function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+const CART = ['Куриные бёдра — 2 кг (с костью, кожу снять)','Минтай тушка без головы — 1,2 кг',
+ 'Творог 5% брикетом — 7 × 200 г','Яйца С1 — 20 шт','Молоко 3,2% — 1,5 л','Овсянка (Геркулес) — 700 г',
+ 'Гречка — 900 г','Рис — 500 г','Хлеб / хлебцы','Бананы — 2 кг','Яблоки — 1 кг',
+ 'Овощи: капуста, морковь, огурцы — 2,5 кг','Масло, орехи, мёд, мелочи'];
 
-let curDay='mon', curTab='train';
-function render(){
- const v=document.getElementById('view');
- if(curTab==='train')v.innerHTML=viewTrain();
- else if(curTab==='food')v.innerHTML=viewFood();
- else if(curTab==='cart')v.innerHTML=viewCart();
- else v.innerHTML=viewProg();
- document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===curTab));
- bind();
+const VOLUME = [['Грудь','7','—','3','10','оптимум'],['Спина','3','10','3','16','акцент (осознанно)'],
+ ['Передняя дельта','3','—','3+2','8','оптимум'],['Средняя дельта','—','3','—','3','норма'],
+ ['Задняя дельта','—','3','—','3','норма'],['Трицепс','3','2','3','8 + косвенная','оптимум'],
+ ['Бицепс','3','2','3','8 + косвенная','оптимум'],['Квадрицепс','3','—','3','6','норма'],
+ ['Бицепс бедра','—','3','2','5','норма'],['Икры','—','3','—','3','минимум']];
+
+function LS(k,d){ try{const v=localStorage.getItem(k); return v?JSON.parse(v):d;}catch(e){return d;} }
+function SV(k,v){ try{localStorage.setItem(k,JSON.stringify(v));}catch(e){} }
+let S = LS('gym_v2_sess', null) || {mon:{w:{},sets:{}},wed:{w:{},sets:{}},fri:{w:{},sets:{}},home:{w:{},sets:{}},dayKey:null};
+let H = LS('gym_v2_hist', []);
+let W = LS('gym_v2_weight', []);
+let CARTS = LS('gym_v2_cart', {});
+
+const todayKey = () => new Date().toISOString().slice(0,10);
+if(S.dayKey !== todayKey()){
+  for(const k of ['mon','wed','fri','home']) if(S[k]) S[k].sets={};
+  S.dayKey = todayKey();
 }
-function viewTrain(){
- let h='<div class="chips">';
- for(const k of ['mon','home','wed','home2','fri']){
-  const key=k==='home2'?'home':k;
-  const lab=k==='home2'?'Дом (чт)':DAYS[key].label.replace(' (вт/чт)',' (вт)')||k;
-  h+='<button class="chip'+(curDay===key&&k!=='home2'?' on':'')+'" data-day="'+(k==='home2'?'home2':key)+'">'+(k==='home2'?lab:DAYS[k].label)+'</button>';
- }
- h+='</div><p class="note" style="padding:0 16px">'+(curDay==='home'?'В дни отдыха шейк не пьём. Приёмы пищи — те же, без пропусков.':'Акцент: <b>'+DAYS[curDay].accent+'</b>')+'</p><main></main><div style="padding:0 16px" id="list">';
- DAYS[curDay].ex.forEach((e,i)=>{
-  const id=curDay+'_'+i, w=S.w&&S.w[id]||'', done=S.s&&S.s[today()]&&S.s[today()][id]||[];
-  let sq='';for(let j=0;j<e[1];j++)sq+='<button class="sq'+(done.includes(j)?' on':'')+'" data-id="'+id+'" data-s="'+j+'">'+(done.includes(j)?'&#10003;':(j+1))+'</button>';
-  h+='<div class="card"><div class="top"><div class="name">'+e[0]+'</div><div class="scheme">'+e[1]+' × '+e[2]+'</div></div><span class="mus">'+e[3]+'</span><div class="sets"><span class="wlbl">Вес</span><input class="winp" inputmode="decimal" data-id="'+id+'" value="'+w+'" placeholder="кг">'+sq+'</div></div>';
- });
- h+='</div><div style="padding:0 16px"><div class="card"><div class="name">Памятка</div><ul class="tick">'+RULES.map(r=>'<li>'+r+'</li>').join('')+'</ul><button class="btn warn" id="resetDay">Сбросить отметки за сегодня</button></div></div>';
- return h;
+</script><script>
+'use strict';
+/* рендер тренировки */
+function renderWorkout(pageId, day, tip){
+  const el = document.getElementById(pageId);
+  const st = S[day.key];
+  if(!st){ S[day.key]={w:{},sets:{}}; }
+  let html = '';
+  if(tip) html += '<div class="card"><div class="note">'+tip+'</div></div>';
+  day.ex.forEach((e,i)=>{
+    const name=e[0], scheme=e[1], muscle=e[2];
+    const nSets = parseInt(scheme) || 3;
+    let btns='';
+    for(let s=0;s<nSets;s++){
+      const done = st.sets[i+'_'+s];
+      btns += '<button class="setbtn'+(done?' done':'')+'" data-ex="'+i+'" data-set="'+s+'">'+(s+1)+'</button>';
+    }
+    html += '<div class="card"><div class="exname">'+(i+1)+'. '+name+'</div>'+
+      '<div class="exmeta">'+scheme+' · '+muscle+'</div>'+
+      '<div class="setrow"><span class="unit">Вес:</span>'+
+      '<input class="winp" type="number" inputmode="decimal" step="0.5" placeholder="—" value="'+(st.w[i]!==undefined?st.w[i]:'')+'" data-ex="'+i+'">'+
+      '<span class="unit">кг</span></div>'+
+      '<div class="setrow"><span class="unit">Подходы:</span>'+btns+'</div></div>';
+  });
+  html += '<button class="btn btnok" id="finish">Завершить и записать в историю</button>'+
+    '<div class="hint">Запись сохранит дату, отмеченные подходы и веса. Галочки обнулятся на завтра, веса останутся.</div>';
+  el.innerHTML = html;
+  el.querySelectorAll('.setbtn').forEach(b=>b.addEventListener('click',()=>{
+    const k=b.dataset.ex+'_'+b.dataset.set;
+    st.sets[k]=!st.sets[k]; b.classList.toggle('done'); saveS();
+  }));
+  el.querySelectorAll('.winp').forEach(inp=>inp.addEventListener('input',()=>{
+    st.w[inp.dataset.ex]=inp.value; saveS();
+  }));
+  el.querySelector('#finish').addEventListener('click',()=>finishWorkout(day,pageId,tip));
 }
-function viewFood(){
- let h='<div class="sect">План на ~2280 ккал · Б 180 · Ж 62 · У 235</div><div class="card" style="padding:6px 12px"><table><tr><th>Приём</th><th>Что есть</th><th>Ккал</th><th>Б</th><th>Ж</th><th>У</th></tr>';
- MEALS.forEach(m=>{h+='<tr><td class="k">'+m[0]+'</td><td>'+(m[1]?'<span style="color:var(--mut)">'+m[1]+' · </span>':'')+esc(m[2])+'</td><td class="num">'+m[3]+'</td><td>'+m[4]+'</td><td>'+m[5]+'</td><td>'+m[6]+'</td></tr>'});
- h+='</table></div><div class="sect">Важно</div><div class="card"><ul class="tick">'+FOOD_NOTES.map(n=>'<li>'+n+'</li>').join('')+'</ul></div>';
- h+='<div class="sect">Замены продуктов</div>';
- SUBS.forEach(s=>{h+='<details><summary>Вместо: '+s[0]+'</summary><div class="inner" style="font-size:14px;color:var(--mut)">'+s[1]+'</div></details>'});
- return h;
+
+function saveS(){ SV('gym_v2_sess', S); }
+
+function finishWorkout(day,pageId,tip){
+  const st = S[day.key];
+  const items=[];
+  day.ex.forEach((e,i)=>{
+    const cnt = Object.keys(st.sets).filter(k=>st.sets[k]&&k.split('_')[0]==String(i)).length;
+    if(cnt>0) items.push({n:e[0], w:st.w[i]||'', sets:cnt, scheme:e[1]});
+  });
+  if(!items.length){ alert('Отметь хотя бы один подход'); return; }
+  H.unshift({d:todayKey(), day:day.key, t:day.t, items:items});
+  SV('gym_v2_hist', H);
+  S[day.key].sets={}; saveS();
+  renderWorkout(pageId, day, tip);
+  alert('Записано в историю!');
 }
-function viewCart(){
- const bought=S.cart||[];
- let h='<div class="sect">Недельная корзина (~3400–3900 ₽)</div><div class="card" style="padding:4px 14px"><ul class="tick">';
- CART.forEach((c,i)=>{h+='<li class="'+(bought.includes(i)?'on':'')+'" data-cart="'+i+'"><span style="font-weight:600">'+c[0]+'</span> — '+c[1]+' <span class="num" style="float:right">'+c[2]+'</span></li>'});
- h+='</ul></div><div class="card"><div class="name">Как покупать дешевле</div><ul class="tick">'+CART_NOTES.map(n=>'<li>'+n+'</li>').join('')+'</ul><button class="btn warn" id="resetCart">Очистить корзину</button></div>';
- return h;
+
+/* график */
+function drawLine(cv, pts, unit){
+  if(!cv) return;
+  const dpr=window.devicePixelRatio||1;
+  const w=cv.clientWidth||320, h=220;
+  cv.width=w*dpr; cv.height=h*dpr;
+  const c=cv.getContext('2d'); c.scale(dpr,dpr); c.clearRect(0,0,w,h);
+  if(pts.length<2){ c.fillStyle='#8b93a1'; c.font='14px sans-serif'; c.textAlign='center';
+    c.fillText('Нужно минимум 2 записи', w/2, h/2); return; }
+  const pad={l:44,r:14,t:18,b:34};
+  const ys=pts.map(p=>p[1]);
+  let mn=Math.min.apply(null,ys), mx=Math.max.apply(null,ys);
+  if(mx-mn<0.5){mn-=0.5;mx+=0.5;}
+  const X=i=>pad.l+(w-pad.l-pad.r)*i/(pts.length-1);
+  const Y=v=>pad.t+(h-pad.t-pad.b)*(1-(v-mn)/(mx-mn));
+  c.strokeStyle='#2c3340'; c.fillStyle='#8b93a1'; c.font='11px sans-serif'; c.textAlign='right';
+  for(let i=0;i<=4;i++){
+    const v=mn+(mx-mn)*i/4, y=Y(v);
+    c.beginPath(); c.moveTo(pad.l,y); c.lineTo(w-pad.r,y); c.stroke();
+    c.fillText(v.toFixed(unit==='с'?0:1), pad.l-6, y+4);
+  }
+  c.textAlign='center';
+  const step=Math.max(1,Math.ceil(pts.length/5));
+  pts.forEach((p,i)=>{ if(i%step===0) c.fillText(p[2], X(i), h-8); });
+  c.strokeStyle='#4fc3f7'; c.lineWidth=2.5; c.beginPath();
+  pts.forEach((p,i)=>{ if(i)c.lineTo(X(i),Y(p[1])); else c.moveTo(X(0),Y(p[1])); }); c.stroke();
+  c.fillStyle='#4fc3f7';
+  pts.forEach((p,i)=>{ c.beginPath(); c.arc(X(i),Y(p[1]),3.5,0,7); c.fill(); });
 }
-function viewProg(){
- const log=S.wl||[];
- let h='<div class="sect">Взвешивание</div><div class="card"><div class="wrow"><input type="number" step="0.1" id="wkg" placeholder="вес, кг"><button class="btn" id="addW" style="width:auto;margin:0;padding:10px 18px">Добавить</button></div>';
- if(log.length>1){
-  const vals=log.map(x=>x.kg),mn=Math.min(...vals),mx=Math.max(...vals),pad=(mx-mn)||1;
-  const pts=log.map((x,i)=>(i/(log.length-1)*280+10).toFixed(1)+','+((80-(x.kg-mn)/pad*70)+5).toFixed(1)).join(' ');
-  h+='<svg class="spark" viewBox="0 0 300 90" preserveAspectRatio="none"><polyline points="'+pts+'" fill="none" stroke="#ff7a45" stroke-width="2.5" stroke-linejoin="round"/></svg>';
- }
- if(log.length===0)h+='<div class="empty">Пока пусто. Взвешивайся утром натощак 2–3 раза в неделю.</div>';
- else log.slice().reverse().slice(0,10).forEach(x=>{h+='<div class="logrow"><span>'+x.d+'</span><b>'+x.kg+' кг</b></div>'});
- h+='<p class="hint">Норма: −0,3–0,5 кг в неделю. Быстрее 1 кг/нед — добавить гарнир.</p></div>';
- h+='<div class="sect">Объём по мышцам</div><div class="card" style="padding:6px 12px"><table><tr><th>Мышца</th><th>Пн</th><th>Ср</th><th>Пт</th><th>Итог</th></tr>'+
- [['Грудь','7','—','3','10 · оптимум'],['Спина','3','10','3','16 · акцент'],['Передняя дельта','3','—','3+2','8 · оптимум'],['Средняя дельта','—','3','—','3 · норма'],['Задняя дельта','—','3','—','3 · норма'],['Трицепс','3','2','3','8 · оптимум'],['Бицепс','3','2','3','8 · оптимум'],['Квадрицепс','3','—','3','6 · норма'],['Бицепс бедра','—','3','2','5 · норма'],['Икры','—','3','—','3 · минимум']]
- .map(r=>'<tr><td class="k">'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td><td class="num">'+r[4]+'</td></tr>').join('')+'</table><p class="hint">Косвенно: трицепс работает во всех 13 жимовых подходах, бицепс — во всех 16 тяговых. Прямые 8 подходов — добивка сверху.</p></div>';
- return h;
+</script><script>
+'use strict';
+/* ВЕС */
+function renderWeight(){
+  const el=document.getElementById('p_weight');
+  el.innerHTML =
+   '<div class="card"><div class="exname">Взвешивание</div>'+
+   '<div class="row2"><div><label>Вес утром, кг</label><input class="winp" type="number" step="0.1" id="wkg" style="width:100px"></div>'+
+   '<div><label>Дата</label><input type="date" id="wdate" value="'+todayKey()+'"></div>'+
+   '<div><button class="btn btn2" style="width:auto;padding:10px 18px;margin:0" id="wadd">Добавить</button></div></div>'+
+   '<div class="hint">Норма: минус 0,3–0,5 кг в неделю. Взвешивайся натощак 2–3 раза в неделю.</div>'+
+   '<canvas id="wchart"></canvas></div>'+
+   '<div class="card"><div class="exname">История взвешиваний</div><div id="wlist"></div></div>'+
+   '<div class="card"><div class="exname">Объём по мышцам (неделя)</div>'+
+   '<table><tr><th>Мышца</th><th>Пн</th><th>Ср</th><th>Пт</th><th>Итого</th><th>Оценка</th></tr>'+
+   VOLUME.map(r=>'<tr><td>'+r[0]+'</td><td class="num">'+r[1]+'</td><td class="num">'+r[2]+'</td><td class="num">'+r[3]+'</td><td class="num">'+r[4]+'</td><td>'+r[5]+'</td></tr>').join('')+'</table>'+
+   '<div class="hint">Рост мышц: объём + прогрессия весов (+2,5 кг) + близость к отказу. Плюс белок около 180 г в день и сон 7–8 часов.</div></div>';
+  const upd=()=>{
+    el.querySelector('#wlist').innerHTML = W.length? W.slice().reverse().map((x,ri)=>{
+      const i=W.length-1-ri;
+      return '<div class="flex" style="padding:6px 0;border-bottom:1px solid var(--line)"><span class="num">'+x.d+'</span><b class="num">'+x.kg+' кг</b><span class="del" data-i="'+i+'">удалить</span></div>';
+    }).join('') : '<div class="hint">Пока пусто — добавь первое взвешивание.</div>';
+    el.querySelectorAll('.del').forEach(d=>d.addEventListener('click',()=>{
+      W.splice(+d.dataset.i,1); SV('gym_v2_weight',W); upd();
+    }));
+    drawLine(el.querySelector('#wchart'), W.slice().reverse().map(x=>[new Date(x.d),x.kg,x.d.slice(5)]));
+  };
+  el.querySelector('#wadd').addEventListener('click',()=>{
+    const kg=parseFloat(el.querySelector('#wkg').value), d=el.querySelector('#wdate').value;
+    if(!kg||!d){alert('Введи вес и дату');return;}
+    W=W.filter(x=>x.d!==d); W.push({d:d,kg:kg}); W.sort((a,b)=>a.d<b.d?-1:1);
+    SV('gym_v2_weight',W); el.querySelector('#wkg').value=''; upd();
+  });
+  upd();
 }
-function bind(){
- document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{curDay=c.dataset.day==='home2'?'home':c.dataset.day;render()});
- document.querySelectorAll('.sq').forEach(b=>b.onclick=()=>{
-  const id=b.dataset.id,s=+b.dataset.s;
-  S.s=S.s||{};S.s[today()]=S.s[today()]||{};
-  const arr=S.s[today()][id]=S.s[today()][id]||[];
-  const i=arr.indexOf(s);i>=0?arr.splice(i,1):arr.push(s);
-  save();render();
- });
- document.querySelectorAll('.winp').forEach(inp=>inp.oninput=()=>{
-  S.w=S.w||{};S.w[inp.dataset.id]=inp.value;save();
- });
- const rd=document.getElementById('resetDay');
- if(rd)rd.onclick=()=>{if(S.s)delete S.s[today()];save();render()};
- document.querySelectorAll('[data-cart]').forEach(li=>li.onclick=()=>{
-  const i=+li.dataset.cart;S.cart=S.cart||[];
-  const j=S.cart.indexOf(i);j>=0?S.cart.splice(j,1):S.cart.push(i);
-  save();render();
- });
- const rc=document.getElementById('resetCart');
- if(rc)rc.onclick=()=>{S.cart=[];save();render()};
- const aw=document.getElementById('addW');
- if(aw)aw.onclick=()=>{
-  const v=parseFloat(document.getElementById('wkg').value.replace(',','.'));
-  if(!v||v<30||v>300)return;
-  S.wl=S.wl||[];const d=today();
-  const ex=S.wl.find(x=>x.d===d);
-  if(ex)ex.kg=v;else{S.wl.push({d:d,kg:v});S.wl.sort((a,b)=>a.d<b.d?-1:1)}
-  save();render();
- };
+
+/* ИСТОРИЯ */
+function renderHist(){
+  const el=document.getElementById('p_hist');
+  const names=[];
+  H.forEach(h=>h.items.forEach(i=>{ if(i.w && names.indexOf(i.n)<0) names.push(i.n); }));
+  let html =
+   '<div class="card"><div class="exname">Прогресс по упражнению</div>'+
+   (names.length?
+    '<select id="hex">'+names.map(n=>'<option>'+n+'</option>').join('')+'</select>'+
+    '<canvas id="hchart"></canvas><div class="hint">График строится по весам из твоих записей. Выбери упражнение.</div>'
+    :'<div class="hint">Нажми «Завершить и записать в историю» на тренировке — и здесь появится прогресс.</div>')+
+   '</div>'+
+   '<div class="card"><div class="exname">Дневник тренировок</div><div id="hlist"></div>'+
+   '<button class="btn btn2" id="hclear">Очистить дневник</button></div>'+
+   '<div class="card"><div class="exname">Резервная копия и экспорт</div>'+
+   '<button class="btn btn2" id="expj">Скачать резервную копию (JSON)</button>'+
+   '<div class="row2" style="margin-top:8px"><div><button class="btn btn2" id="expc">Дневник в Excel (CSV)</button></div>'+
+   '<div><button class="btn btn2" id="expw">Вес в Excel (CSV)</button></div></div>'+
+   '<div style="margin-top:10px"><label>Восстановление из резервной копии</label><input type="file" id="impf" accept=".json" style="font-size:12px;color:var(--dim);max-width:100%"></div>'+
+   '<div class="hint">Все данные живут только в этом iPhone. Периодически скачивай JSON-копию: после смены или сброса телефона её можно восстановить этим же файлом.</div></div>';
+  el.innerHTML=html;
+
+  const list=document.getElementById('hlist');
+  list.innerHTML = H.length? H.map((h,hi)=>
+    '<div class="hitem"><span class="hday">'+h.t+'</span> <span class="hdate">'+h.d+'</span>'+
+    h.items.map(i=>'<div class="hline">'+i.n+' — '+i.sets+' подх. ('+(i.scheme||'')+')</div>').join('')+
+    '<span class="del" data-i="'+hi+'">удалить запись</span></div>').join('')
+    : '<div class="hint">Записей пока нет.</div>';
+  list.querySelectorAll('.del').forEach(d=>d.addEventListener('click',()=>{
+    H.splice(+d.dataset.i,1); SV('gym_v2_hist',H); renderHist();
+  }));
+  document.getElementById('hclear').addEventListener('click',()=>{
+    if(confirm('Удалить весь дневник тренировок? Отменить нельзя.')){H=[];SV('gym_v2_hist',H);renderHist();}
+  });
+
+  const cv=document.getElementById('hchart');
+  const upd=()=>{
+    if(!names.length||!cv) return;
+    const n=document.getElementById('hex').value;
+    const pts=[];
+    H.slice().reverse().forEach(h=>{
+      const it=h.items.filter(i=>i.n===n&&i.w);
+      if(it.length) pts.push([new Date(h.d), Math.max.apply(null,it.map(i=>parseFloat(i.w))), h.d.slice(5)]);
+    });
+    drawLine(cv,pts,'кг');
+  };
+  const sel=document.getElementById('hex');
+  if(sel) sel.addEventListener('change',upd);
+  upd();
+
+  function dl(name,text,mime){
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([text],{type:mime}));
+    a.download=name; a.click();
+  }
+  document.getElementById('expj').addEventListener('click',()=>dl('gym_backup.json',JSON.stringify({hist:H,weight:W,cart:CARTS},null,1),'application/json'));
+  document.getElementById('expc').addEventListener('click',()=>{
+    let csv='Дата;Тренировка;Упражнение;Вес, кг;Подходов\n';
+    H.forEach(h=>h.items.forEach(i=>csv+=[h.d,h.t,i.n,String(i.w||'').replace('.',','),i.sets].join(';')+'\n'));
+    dl('дневник_тренировок.csv','\ufeff'+csv,'text/csv');
+  });
+  document.getElementById('expw').addEventListener('click',()=>{
+    let csv='Дата;Вес, кг\n'+W.map(x=>x.d+';'+String(x.kg).replace('.',',')).join('\n');
+    dl('вес.csv','\ufeff'+csv,'text/csv');
+  });
+  document.getElementById('impf').addEventListener('change',e=>{
+    const f=e.target.files[0]; if(!f)return;
+    const r=new FileReader();
+    r.onload=()=>{ try{
+      const j=JSON.parse(r.result);
+      if(j.hist){H=j.hist;SV('gym_v2_hist',H);}
+      if(j.weight){W=j.weight;SV('gym_v2_weight',W);}
+      if(j.cart){CARTS=j.cart;SV('gym_v2_cart',CARTS);}
+      renderHist(); renderCart(); renderWeight(); alert('Данные восстановлены');
+    }catch(err){alert('Нужен JSON-файл, сохранённый этим приложением');}};
+    r.readAsText(f);
+  });
 }
-document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{curTab=b.dataset.t;window.scrollTo(0,0);render()});
-render();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script><script>
+'use strict';
+/* ПИТАНИЕ */
+function renderFood(){
+  const el=document.getElementById('p_food');
+  el.innerHTML='<div class="card"><div class="exname">План на день — около 2280 ккал</div>'+
+   '<div class="note">Б около 180 г · Ж около 62 г · У около 235 г (с учётом протеина)</div>'+
+   '<table><tr><th>Приём</th><th>Что есть</th><th>Ккал</th><th>Б</th><th>Ж</th><th>У</th></tr>'+
+   FOOD.map(r=>'<tr><td><b>'+r[0]+'</b><br><span style="color:var(--dim)">'+r[1]+'</span></td><td>'+r[2]+'</td>'+
+   '<td class="num">'+r[3]+'</td><td class="num">'+r[4]+'</td><td class="num">'+r[5]+'</td><td class="num">'+r[6]+'</td></tr>').join('')+
+   '<tr class="tot"><td>ИТОГО</td><td></td><td class="num">2280</td><td class="num">180</td><td class="num">62</td><td class="num">235</td></tr></table>'+
+   '<div class="hint">Шейк на молоке? Плюс 100 ккал, рис на ужин урезать до 50 г. В дни отдыха шейк не пьём (или убираем 100 г творога).</div>'+
+   '<details><summary>Замены продуктов</summary>'+
+   '<table><tr><th>Вместо</th><th>Можно</th></tr>'+
+   SUBS.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('')+'</table></details>'+
+   '<details><summary>Памятка</summary><div class="note" style="margin-top:8px">'+
+   'Крупы взвешивать СУХИМИ, до варки (75 г сухой гречки примерно 220 г варёной).<br>'+
+   'Белок в каждом приёме — порция размером с ладонь.<br>'+
+   'Взвешивание утром натощак 2–3 раза в неделю, норма минус 0,3–0,5 кг в неделю.<br>'+
+   'Вес стоит на месте — минус 100–150 ккал (резать гарниры, не белок). Падает быстрее 1 кг в неделю — добавить гарнир.<br>'+
+   'Сладкое: до 300 ккал в день вместо перекуса. Алкоголь — редкий.<br>'+
+   'Вода 2–2,5 л, кофе до 16:00.</div></details></div>';
+}
+
+/* КОРЗИНА */
+function renderCart(){
+  const el=document.getElementById('p_cart');
+  el.innerHTML='<div class="card"><div class="exname">Недельная корзина</div>'+
+   '<div class="hint">Итого около 3400–3900 руб в неделю (15–17 тыс в месяц). Отмечай купленное — до следующего заказа.</div>'+
+   CART.map((c,i)=>'<label class="chk"><input type="checkbox" style="width:22px;height:22px" data-i="'+i+'" '+(CARTS[i]?'checked':'')+'>'+
+   '<span data-t="'+i+'" style="'+(CARTS[i]?'text-decoration:line-through;color:var(--dim)':'')+'">'+c+'</span></label>').join('')+
+   '<button class="btn btn2" id="cclear" style="margin-top:12px">Снять все отметки</button></div>';
+  el.querySelectorAll('input[type=checkbox]').forEach(cb=>cb.addEventListener('change',()=>{
+    const t=el.querySelector('[data-t="'+cb.dataset.i+'"]');
+    CARTS[cb.dataset.i]=cb.checked; SV('gym_v2_cart',CARTS);
+    t.style.textDecoration=cb.checked?'line-through':'';
+    t.style.color=cb.checked?'var(--dim)':'var(--txt)';
+  }));
+  document.getElementById('cclear').addEventListener('click',()=>{CARTS={};SV('gym_v2_cart',CARTS);renderCart();});
+}
+</script><script>
+'use strict';
+/* НАВИГАЦИЯ */
+const NAV=[['p_mon','Пн'],['p_home1','Дом'],['p_wed','Ср'],['p_home2','Дом'],
+ ['p_fri','Пт'],['p_food','Питание'],['p_cart','Корзина'],['p_weight','Вес'],['p_hist','История']];
+const tipOf={mon:'Разминка: 5–7 мин кардио + 1–2 разминочных подхода. Отдых: база 90–120 с, изоляция 60–90 с.',
+ wed:'Отдых: база 90–120 с, изоляция 60–90 с.',
+ fri:'После тренировки 10–15 мин ходьбы на дорожке. Не хватает времени — режь изоляцию в середине, а не базу.',
+ home:'Пресс и кор во вторник и четверг, дома. Прогрессия: дошёл до верхней границы повторов во всех подходах — на следующей тренировке плюс 2,5 кг.'};
+
+const SUB={p_mon:['Тренировка','Понедельник — грудь, спина'],p_wed:['Тренировка','Среда — спина, плечи'],
+ p_fri:['Тренировка','Пятница — плечи, грудь, руки'],p_home1:['Пресс дома','Вторник'],p_home2:['Пресс дома','Четверг'],
+ p_food:['Питание','2280 ккал · Б 180 · Ж 62 · У 235'],p_cart:['Корзина','список на неделю'],
+ p_weight:['Вес','график и история взвешиваний'],p_hist:['История','дневник и прогресс']};
+
+const navbar=document.getElementById('navbar');
+NAV.forEach(n=>{
+  const b=document.createElement('div'); b.className='navbtn';
+  b.textContent=n[1];
+  b.addEventListener('click',()=>{
+    show(n[0]);
+    if(n[0]==='p_hist')renderHist();
+    if(n[0]==='p_weight')renderWeight();
+    if(n[0]==='p_food')renderFood();
+    if(n[0]==='p_cart')renderCart();
+  });
+  navbar.appendChild(b);
+});
+
+function show(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  document.querySelectorAll('.navbtn').forEach((b,i)=>b.classList.toggle('on',NAV[i][0]===id));
+  const t=SUB[id];
+  document.getElementById('pgtitle').textContent=t[0];
+  document.getElementById('pgsub').textContent=t[1];
+  window.scrollTo(0,0);
+}
+
+renderWorkout('p_mon',DAYS.mon,tipOf.mon);
+renderWorkout('p_wed',DAYS.wed,tipOf.wed);
+renderWorkout('p_fri',DAYS.fri,tipOf.fri);
+renderWorkout('p_home1',DAYS.home,tipOf.home);
+renderWorkout('p_home2',DAYS.home,tipOf.home);
+renderFood(); renderCart(); renderWeight(); renderHist();
+show('p_mon');
+
+/* PWA */
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(function(){});
+}
+window.addEventListener('beforeunload',saveS);
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) saveS(); });
 </script>
 </body>
 </html>
