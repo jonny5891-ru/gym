@@ -264,6 +264,7 @@ function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').repl
 
 /* ===== СИНХРОНИЗАЦИЯ ===== */
 var GIST_NAME='gym-app-data.json';
+function payload(){var o=JSON.parse(JSON.stringify(S));o.pin='';return JSON.stringify(o)}
 function token(){return localStorage.getItem('gymToken')||''}
 function gistId(){return localStorage.getItem('gymGistId')||''}
 function setDot(cls){var d=document.getElementById('syncDot');if(d)d.className='dot'+(cls?' '+cls:'')}
@@ -283,7 +284,7 @@ async function ensureGist(){
 async function syncPush(){if(!token())return;if(syncBusy)return;syncBusy=true;setDot('on');try{var id=await ensureGist();var r=await fetch('https://api.github.com/gists/'+id,{method:'PATCH',headers:{Authorization:'Bearer '+token(),'Content-Type':'application/json'},body:gistBody()});if(!r.ok)throw new Error('GitHub: '+r.status);setDot('ok');var st=document.getElementById('syncStatus');if(st)st.textContent='Сохранено в облако: '+new Date().toLocaleTimeString('ru-RU')}catch(e){setDot('err');var st2=document.getElementById('syncStatus');if(st2)st2.textContent='Ошибка: '+e.message}syncBusy=false}
 async function syncPull(ask){if(!token())return;
  try{var id=await ensureGist();var r=await fetch('https://api.github.com/gists/'+id,{headers:{Authorization:'Bearer '+token()}});if(!r.ok)throw new Error('GitHub: '+r.status);var g=await r.json();var f=g.files&&g.files[GIST_NAME];if(!f||!f.content){setDot('ok');if(ask)alert('В облаке пока пусто');return}
-  var cloud=JSON.parse(f.content);
+  var cloud=JSON.parse(f.content);cloud.pin='';
   if(cloud.updatedAt&&cloud.updatedAt>S.updatedAt){
    var localHas=S.diary.length||S.body.length||Object.keys(S.exHist).length;
    var ok=true;
@@ -494,7 +495,7 @@ function lockIfNeeded(){if(S.pin){document.getElementById('lock').hidden=false;v
 document.getElementById('pinGo').onclick=tryPin;
 document.getElementById('pinInput').addEventListener('keydown',function(e){if(e.key==='Enter')tryPin()});
 function tryPin(){var v=document.getElementById('pinInput').value;if(v===S.pin){document.getElementById('lock').hidden=true;document.getElementById('pinErr').textContent=''}else{document.getElementById('pinErr').textContent='Неверный PIN'}}
-document.getElementById('pinForgot').onclick=function(){if(confirm('Локальные данные будут стёрты. Облако через токен вернёт их после повторного входа. Продолжить?')){var t=localStorage.getItem('gymToken');localStorage.clear();if(t)localStorage.setItem('gymToken',t);location.reload()}};
+document.getElementById('pinForgot').onclick=function(){if(confirm('Локальные данные будут стёрты. Облако через токен вернёт их после повторного входа. Продолжить?')){var t=localStorage.getItem('gymToken'),g=localStorage.getItem('gymGistId');localStorage.clear();if(t)localStorage.setItem('gymToken',t);if(g)localStorage.setItem('gymGistId',g);location.reload()}};
 
 /* ===== НАСТРОЙКИ ===== */
 var setEl=document.getElementById('settings');
