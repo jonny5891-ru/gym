@@ -1,722 +1,500 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Мой зал</title>
-<link rel="manifest" href="manifest.json">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f1115">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Мой зал">
+<link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon.png">
+<title>Мой зал</title>
 <style>
-:root{
-  --bg:#0f1115; --card:#1a1d24; --card2:#21252e; --line:#2c313c;
-  --text:#eef0f4; --dim:#8b93a3; --acc:#ff5a3c; --acc2:#ff8a5c;
-  --ok:#39d98a; --warn:#ffc24b; --bad:#ff6b6b;
-}
-*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
-html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
-  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
-  -webkit-font-smoothing:antialiased; overscroll-behavior-y:contain;}
-body{padding-bottom:calc(78px + env(safe-area-inset-bottom));}
-
-/* ---------- header ---------- */
-header{position:sticky;top:0;z-index:50;background:linear-gradient(180deg,#161920 0%,#14171d 100%);
-  border-bottom:1px solid var(--line); padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;
-  display:flex;align-items:center;gap:10px;}
-header h1{font-size:20px;font-weight:800;margin:0;flex:1;letter-spacing:.2px;}
-header h1 span{color:var(--acc);}
-#syncDot{width:9px;height:9px;border-radius:50%;background:#565d6b;flex:none;transition:background .3s;}
-#syncDot.on{background:var(--warn);} #syncDot.ok{background:var(--ok);} #syncDot.err{background:var(--bad);}
-#timer{flex:none;display:flex;align-items:center;gap:6px;background:var(--card2);border:1px solid var(--line);
-  padding:7px 12px;border-radius:20px;font-variant-numeric:tabular-nums;font-weight:700;font-size:15px;
-  user-select:none;cursor:pointer;}
-#timer.run{border-color:var(--ok);color:var(--ok);box-shadow:0 0 0 3px rgba(57,217,138,.12);}
-#timer.running-hint{display:none;}
-#gear{flex:none;width:38px;height:38px;border-radius:12px;background:var(--card2);border:1px solid var(--line);
-  display:flex;align-items:center;justify-content:center;font-size:19px;cursor:pointer;}
-
-/* ---------- tabs ---------- */
-nav{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#14161b;border-top:1px solid var(--line);
-  display:flex; padding:6px 4px calc(6px + env(safe-area-inset-bottom));}
-nav button{flex:1;background:none;border:0;color:var(--dim);font-size:10.5px;font-weight:600;
-  display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0;border-radius:10px;}
-nav button .ic{font-size:21px;line-height:1;}
-nav button.act{color:var(--acc);}
-
-main{padding:14px 14px 20px;}
-.page{display:none;} .page.act{display:block;}
-
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;}
-.card h3{margin:0 0 10px;font-size:15px;font-weight:700;}
-.card h4{margin:0 0 6px;font-size:13px;color:var(--acc2);font-weight:700;}
-.sub{font-size:12.5px;color:var(--dim);line-height:1.55;}
-
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--card2);
-  color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px 16px;font-size:14.5px;
-  font-weight:700;cursor:pointer;width:100%;}
-.btn.primary{background:linear-gradient(135deg,var(--acc),#e0452a);border:0;color:#fff;
-  box-shadow:0 6px 16px rgba(255,90,60,.25);}
-.btn.small{width:auto;padding:8px 14px;font-size:13px;border-radius:10px;}
-.btn:active{transform:scale(.97);}
-
-/* day switcher */
-.days{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;padding-bottom:2px;}
-.days button{flex:1 0 auto;background:var(--card);border:1px solid var(--line);color:var(--dim);
-  border-radius:12px;padding:10px 14px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;}
-.days button.act{background:linear-gradient(135deg,var(--acc),#e0452a);border-color:transparent;color:#fff;}
-
-/* exercise rows */
-.ex{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;}
-.ex .name{font-size:14.5px;font-weight:700;margin-bottom:2px;}
-.ex .meta{font-size:12px;color:var(--dim);margin-bottom:9px;}
-.setrow{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap;}
-.sets{display:flex;gap:7px;}
-.set{width:44px;height:44px;border-radius:12px;background:#2a2f3a;border:1px solid var(--line);
-  display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:var(--dim);
-  cursor:pointer;transition:all .15s;}
-.set.done{background:linear-gradient(135deg,var(--ok),#2bb973);border-color:transparent;color:#fff;}
-.winp{flex:1;min-width:70px;}
-.winp input{width:100%;background:#2a2f3a;border:1px solid var(--line);border-radius:10px;color:var(--text);
-  font-size:16px;font-weight:700;padding:9px 10px;text-align:center;}
-.winp input:focus{outline:none;border-color:var(--acc);}
-.hint{font-size:11.5px;color:var(--dim);margin-top:6px;}
-
-/* tables */
-table{width:100%;border-collapse:collapse;font-size:12.5px;}
-th,td{padding:7px 6px;text-align:left;border-bottom:1px solid var(--line);}
-th{color:var(--dim);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;}
-td.num{text-align:right;font-variant-numeric:tabular-nums;}
-tr.tot td{font-weight:800;color:var(--acc2);border-bottom:0;}
-
-details{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;background:var(--card2);}
-summary{font-size:13.5px;font-weight:700;cursor:pointer;}
-details p{font-size:13px;color:var(--dim);margin:8px 0 2px;line-height:1.5;}
-
-/* cart */
-.cart-item{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line);}
-.cart-item:last-child{border-bottom:0;}
-.cart-item input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc);flex:none;}
-.cart-item .txt{flex:1;}
-.cart-item .txt .n{font-size:14px;font-weight:600;}
-.cart-item .txt .q{font-size:12px;color:var(--dim);}
-.cart-item.done .n{text-decoration:line-through;color:var(--dim);}
-
-/* chart */
-.chartwrap{margin:6px 0 4px;}
-.seg{display:flex;gap:6px;margin-bottom:10px;}
-.seg button{flex:1;background:var(--card2);border:1px solid var(--line);color:var(--dim);border-radius:10px;
-  padding:8px 0;font-size:13px;font-weight:700;cursor:pointer;}
-.seg button.act{background:var(--acc);border-color:transparent;color:#fff;}
-svg text{fill:var(--dim);font-size:9px;}
-.nodata{padding:24px 8px;text-align:center;color:var(--dim);font-size:13px;}
-
-/* log */
-.logentry{border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:9px;background:var(--card2);}
-.logentry .d{font-size:13px;font-weight:700;color:var(--acc2);margin-bottom:5px;}
-.logentry .ln{font-size:12.5px;color:var(--text);padding:2px 0;display:flex;justify-content:space-between;gap:8px;}
-.logentry .ln span:last-child{color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap;}
-
-/* weight history */
-.wrow{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line);font-size:14px;}
-.wrow:last-child{border-bottom:0;}
-.wrow .kg{font-weight:800;font-variant-numeric:tabular-nums;}
-.wrow .dt{color:var(--dim);flex:1;}
-.wrow .del{background:none;border:0;color:var(--bad);font-size:17px;cursor:pointer;padding:4px 8px;}
-
-/* settings */
-.setrow2{display:flex;gap:8px;margin-top:8px;}
-input.field{width:100%;background:#2a2f3a;border:1px solid var(--line);border-radius:10px;color:var(--text);
-  font-size:15px;padding:11px 12px;margin-top:6px;}
-input.field:focus{outline:none;border-color:var(--acc);}
-
-/* PIN */
-#lock{position:fixed;inset:0;z-index:100;background:var(--bg);display:none;flex-direction:column;
-  align-items:center;justify-content:center;gap:16px;padding:24px;}
-#lock.show{display:flex;}
-#lock .lk-ic{font-size:52px;}
-#lock input{width:170px;background:var(--card2);border:1px solid var(--line);border-radius:12px;
-  color:var(--text);font-size:26px;letter-spacing:12px;text-align:center;padding:14px 0 14px 12px;}
-#lock input:focus{outline:none;border-color:var(--acc);}
-#lock .lk-msg{color:var(--bad);font-size:13px;min-height:18px;}
-#lock .lk-hint{color:var(--dim);font-size:13px;text-align:center;line-height:1.5;}
-.lk-link{background:none;border:0;color:var(--dim);font-size:13px;text-decoration:underline;cursor:pointer;}
-
-/* toast */
-#toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);
-  background:#2a2f3a;border:1px solid var(--line);color:var(--text);padding:11px 18px;border-radius:12px;
-  font-size:13.5px;font-weight:600;opacity:0;pointer-events:none;transition:all .25s;z-index:90;max-width:88vw;text-align:center;}
-#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+:root{--bg:#0f1115;--card:#1a1e26;--card2:#232936;--line:#242b38;--tx:#eef1f6;--mut:#8b95a7;--acc:#ff5a3c;--grn:#34d399;--yel:#fbbf24;--red:#f87171}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;padding-bottom:84px;-webkit-user-select:none;user-select:none}
+input,select,textarea{-webkit-user-select:text;user-select:text}
+header{position:sticky;top:0;z-index:40;background:rgba(15,17,21,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:12px 14px 10px;border-bottom:1px solid var(--line)}
+.htop{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ttl{font-size:21px;font-weight:800;letter-spacing:-.3px;background:linear-gradient(90deg,#ff7a45,#ff3c5a);-webkit-background-clip:text;background-clip:text;color:transparent;display:flex;align-items:center;gap:10px}
+#swChip{background:var(--card2);border:1px solid var(--line);color:var(--tx);font-size:13px;font-weight:700;padding:6px 10px;border-radius:999px;font-variant-numeric:tabular-nums;cursor:pointer;-webkit-touch-callout:none}
+#swChip.run{background:rgba(52,211,153,.15);border-color:var(--grn);color:var(--grn)}
+.hright{display:flex;align-items:center;gap:10px}
+.sdot{width:9px;height:9px;border-radius:50%;background:#4b5563;flex:none}
+.sdot.y{background:var(--yel)}.sdot.g{background:var(--grn)}.sdot.r{background:var(--red)}
+#gearBtn{background:var(--card2);border:1px solid var(--line);color:var(--tx);font-size:17px;border-radius:12px;padding:7px 11px;cursor:pointer}
+main{padding:14px 14px 20px;max-width:560px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.cardt{font-weight:700;font-size:15px;margin-bottom:8px}
+.note{font-size:12.5px;color:var(--mut);line-height:1.5}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;margin-bottom:12px}
+.chip{flex:none;background:var(--card);border:1px solid var(--line);color:var(--mut);border-radius:999px;padding:9px 14px;font-size:13px;font-weight:600}
+.chip.on{background:linear-gradient(135deg,#ff7a45,#ff3c5a);color:#fff;border-color:transparent}
+.exrow{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.exname{font-weight:700;font-size:14.5px;line-height:1.35}
+.extag{flex:none;font-size:10.5px;color:var(--acc);background:rgba(255,90,60,.12);border:1px solid rgba(255,90,60,.3);padding:3px 8px;border-radius:999px;white-space:nowrap}
+.exsub{font-size:12.5px;color:var(--mut);margin-top:3px}
+.setrow{display:flex;gap:8px;margin:11px 0 10px}
+.setb{width:44px;height:44px;border-radius:12px;background:var(--card2);border:1px solid var(--line);color:var(--tx);font-size:15px;font-weight:700}
+.setb.done{background:linear-gradient(135deg,#34d399,#0ea371);border-color:transparent;color:#04281a}
+.inp{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--tx);border-radius:12px;padding:11px 12px;font-size:16px;-webkit-appearance:none;appearance:none}
+.inp::placeholder{color:#5b6472}
+.wgt{max-width:160px}
+.btn{display:block;width:100%;background:linear-gradient(135deg,#ff7a45,#ff3c5a);color:#fff;border:0;border-radius:14px;padding:14px;font-size:15px;font-weight:700;margin-top:12px}
+.btn.sec{background:var(--card2);color:var(--tx);border:1px solid var(--line)}
+.btn.sm{width:auto;display:inline-block;padding:10px 14px;font-size:13.5px;margin:6px 6px 0 0;border-radius:12px}
+.seg{display:flex;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:3px;margin-bottom:12px}
+.seg button{flex:1;background:none;border:0;color:var(--mut);padding:9px 0;font-size:13px;font-weight:600;border-radius:9px}
+.seg button.on{background:linear-gradient(135deg,#ff7a45,#ff3c5a);color:#fff}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{color:var(--mut);text-align:left;font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line);font-size:11.5px;text-transform:uppercase;letter-spacing:.4px}
+.tbl td{padding:7px 8px;border-bottom:1px solid #1d232e;line-height:1.4}
+.tbl tr:last-child td{border-bottom:0}
+.tbl .r{text-align:right;white-space:nowrap}
+details{border-bottom:1px solid #1d232e}
+summary{padding:12px 2px;font-size:13.5px;font-weight:600;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:after{content:'▾';float:right;color:var(--mut)}
+details[open] summary:after{content:'▴'}
+.repl{font-size:13px;color:var(--mut);padding:0 2px 12px;line-height:1.5}
+.chkrow{display:flex;align-items:center;gap:11px;padding:11px 2px;border-bottom:1px solid #1d232e}
+.chkrow:last-child{border-bottom:0}
+.chkrow input{width:22px;height:22px;accent-color:#ff5a3c;flex:none}
+.chkrow span{font-size:14px}
+.chkrow.done span{text-decoration:line-through;color:var(--mut)}
+.jr{font-size:13px;color:var(--mut);padding:4px 0;border-bottom:1px solid #1d232e}
+.jr:last-child{border-bottom:0}
+.row{display:flex;gap:8px}
+.row .inp{flex:1;min-width:0}
+.jrrow{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid #1d232e;font-size:14px}
+.jrrow:last-child{border-bottom:0}
+.delw{margin-left:auto;background:none;border:0;color:var(--red);font-size:15px;padding:4px 6px}
+.tabbar{position:fixed;bottom:0;left:0;right:0;display:flex;background:#141821;border-top:1px solid var(--line);padding:7px 4px calc(7px + env(safe-area-inset-bottom));z-index:50}
+.tabbar button{flex:1;background:none;border:0;color:var(--mut);font-size:10.5px;font-weight:600;display:flex;flex-direction:column;gap:3px;align-items:center;padding:3px 0}
+.tabbar .ic{font-size:21px;line-height:1}
+.tabbar button.on{color:var(--acc)}
+.ovl{position:fixed;inset:0;background:rgba(8,10,14,.94);backdrop-filter:blur(8px);z-index:90;display:none;overflow-y:auto;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
+.ovl.show{display:block}
+.ovl h2{font-size:18px;margin-bottom:14px}
+.ovl .card{margin-bottom:10px}
+.ovl label{display:block;font-size:12.5px;color:var(--mut);margin:10px 0 5px}
+.close{position:absolute;top:14px;right:16px;background:var(--card2);border:1px solid var(--line);color:var(--tx);border-radius:12px;padding:7px 12px;font-size:15px}
+.statline{font-size:13px;color:var(--mut);margin-top:10px;line-height:1.5}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:#2a3140;color:#fff;font-size:13.5px;padding:11px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:99}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#lock{position:fixed;inset:0;background:var(--bg);z-index:100;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px}
+#lock.show{display:flex}
+#lock .lt{font-size:22px;font-weight:800;background:linear-gradient(90deg,#ff7a45,#ff3c5a);-webkit-background-clip:text;background-clip:text;color:transparent}
+h3.sec{font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.6px;margin:16px 0 8px}
 </style>
 </head>
 <body>
+<header><div class="htop">
+<div class="ttl">Мой зал <span id="swChip">⏱ 00:00</span></div>
+<div class="hright"><span id="sdot" class="sdot"></span><button id="gearBtn">⚙️</button></div>
+</div></header>
+<main id="view"></main>
+<nav class="tabbar" id="tabbar"></nav>
 
-<header>
-  <div id="syncDot"></div>
-  <h1>Мой <span>зал</span></h1>
-  <div id="timer">⏱ 00:00</div>
-  <div id="gear" onclick="openSettings()">⚙️</div>
-</header>
-
-<main>
-  <!-- ================= ЗАЛ ================= -->
-  <section class="page act" id="page-gym">
-    <div class="days" id="dayTabs"></div>
-    <div id="exList"></div>
-    <button class="btn primary" style="margin-top:12px" onclick="finishWorkout()">✅ Завершить и записать в историю</button>
-    <p class="sub" style="margin-top:10px;text-align:center">Отметки подходов обнуляются на следующий день. Веса запоминаются.</p>
-  </section>
-
-  <!-- ================= ЕДА ================= -->
-  <section class="page" id="page-food">
-    <div class="card">
-      <h3>🍽 План на день — ~2280 ккал</h3>
-      <div class="sub" style="margin-bottom:10px">Б ~180 г · Ж ~62 г · У ~235 г (с учётом протеина)</div>
-      <table>
-        <tr><th>Приём</th><th>Что есть</th><th class="num">Ккал</th><th class="num">Б</th><th class="num">Ж</th><th class="num">У</th></tr>
-        <tr><td>Завтрак 8:00</td><td>Овсянка 70 г на молоке 200 мл + мёд 15 г; 2 яйца; 1 банан</td><td class="num">640</td><td class="num">30</td><td class="num">18</td><td class="num">78</td></tr>
-        <tr><td>Обед 13:00</td><td>Гречка 75 г (сухой); куриные бёдра без кожи 200 г; салат 200 г + 1 ч.л. масла</td><td class="num">600</td><td class="num">51</td><td class="num">20</td><td class="num">54</td></tr>
-        <tr><td>Перекус 16:30</td><td>Творог 5% 200 г; яблоко; хлебец</td><td class="num">290</td><td class="num">35</td><td class="num">9</td><td class="num">20</td></tr>
-        <tr><td>Перед залом 18:00</td><td>Банан + горсть орехов (~15 г)</td><td class="num">230</td><td class="num">4</td><td class="num">10</td><td class="num">26</td></tr>
-        <tr><td>Протеин 21:00</td><td>1 скуп (~30 г) на воде — 25 г белка</td><td class="num">110</td><td class="num">25</td><td class="num">2</td><td class="num">3</td></tr>
-        <tr><td>Ужин 21:30</td><td>Минтай 200 г (запечь); рис 60 г (сухой); овощи 150 г</td><td class="num">410</td><td class="num">36</td><td class="num">3</td><td class="num">54</td></tr>
-        <tr class="tot"><td>ИТОГО</td><td></td><td class="num">2280</td><td class="num">180</td><td class="num">62</td><td class="num">235</td></tr>
-      </table>
-      <p class="sub" style="margin-top:10px">• Шейк на молоке вместо воды: +100 ккал → рис на ужин урезать до 50 г.<br>
-      • В дни отдыха шейк не пьём (или пьём и убираем 100 г творога). Приёмы пищи — без пропусков.</p>
-    </div>
-    <div class="card">
-      <h3>🔁 Замены</h3>
-      <details><summary>Куриные бёдра 200 г</summary><p>Тунец консервированный 2 банки · 2 яйца + творог · минтай 300 г</p></details>
-      <details><summary>Минтай 200 г</summary><p>Курица 180 г · сардина или сайра консервированная</p></details>
-      <details><summary>Гречка / рис 60–75 г (сухой)</summary><p>Макароны из твёрдых сортов 70 г · картофель 300 г · булгур</p></details>
-      <details><summary>Овсянка</summary><p>Яичница из 3 яиц с овощами + хлеб</p></details>
-      <details><summary>Творог 200 г</summary><p>Кефир 500 мл + 2 яйца (чуть хуже по белку)</p></details>
-      <details><summary>Банан</summary><p>2 хлебца с мёдом · горсть изюма ~30 г</p></details>
-    </div>
-    <div class="card">
-      <h3>📌 Памятка</h3>
-      <p class="sub">• Крупы взвешивать СУХИМИ, до варки (75 г сухой гречки ≈ 220 г варёной).<br>
-      • Белок в каждом приёме — порция размером с ладонь.<br>
-      • Взвешивание утром натощак 2–3 раза в неделю. Норма: −0,3–0,5 кг в неделю.<br>
-      • Не падает вес — минус 100–150 ккал (резать гарниры, не белок). Падает быстрее 1 кг/нед — добавить гарнир.<br>
-      • Сладкое: до 300 ккал в день вместо перекуса. Алкоголь — редкий.<br>
-      • Вода 2–2,5 л, кофе до 16:00.</p>
-    </div>
-  </section>
-
-  <!-- ================= КОРЗИНА ================= -->
-  <section class="page" id="page-cart">
-    <div class="card">
-      <h3>🛒 Корзина на неделю</h3>
-      <div id="cartList"></div>
-      <p class="sub" style="margin:10px 0 4px">Итого по прайсу: ~3400–3900 ₽/нед · ~15 000–17 000 ₽/мес</p>
-      <button class="btn small" style="margin-top:10px" onclick="clearCart()">Очистить отметки</button>
-    </div>
-    <div class="card">
-      <h4>💡 Экономия</h4>
-      <p class="sub">• Филе минтая 750–800 ₽/кг — вдвое дороже тушки. Разница — только позвоночник, вынимается вилкой.<br>
-      • Бескостное филе бедра 430–630 ₽/кг; обычное бедро с костью ~250 ₽ — экономия в два раза за 2 минуты ножом.<br>
-      • Протеин покупается раз в месяц (~1500–2000 ₽/кг, хватит на ~30 скупов).<br>
-      • СТМ-бренды (Щедрый год, Светаево, Каждый день) на 20–30% дешевле брендов.</p>
-    </div>
-  </section>
-
-  <!-- ================= ВЕС ================= -->
-  <section class="page" id="page-weight">
-    <div class="card">
-      <h3>⚖️ Мой вес</h3>
-      <div class="setrow2">
-        <input class="field" id="wkg" type="number" inputmode="decimal" step="0.1" placeholder="Вес, кг" style="margin-top:0">
-        <input class="field" id="wdate" type="date" style="margin-top:0;width:40%">
-        <button class="btn primary" style="width:26%;padding:11px 6px" onclick="addWeight()">+</button>
-      </div>
-      <p class="sub" style="margin-top:8px">Утром натощак, 2–3 раза в неделю. Норма: −0,3–0,5 кг в неделю.</p>
-    </div>
-    <div class="card chartwrap">
-      <div class="seg" id="wseg"></div>
-      <div id="wchart"></div>
-    </div>
-    <div class="card">
-      <h3>📋 История взвешиваний</h3>
-      <div id="wlist"></div>
-    </div>
-    <div class="card">
-      <h3>💪 Объём по мышцам (подходы в неделю)</h3>
-      <table>
-        <tr><th>Мышца</th><th class="num">Пн</th><th class="num">Ср</th><th class="num">Пт</th><th class="num">Итог</th></tr>
-        <tr><td>Грудь</td><td class="num">7</td><td class="num">—</td><td class="num">3</td><td class="num">10</td></tr>
-        <tr><td>Спина</td><td class="num">3</td><td class="num">10</td><td class="num">3</td><td class="num">16</td></tr>
-        <tr><td>Передняя дельта</td><td class="num">3</td><td class="num">—</td><td class="num">3+2</td><td class="num">8</td></tr>
-        <tr><td>Средняя дельта</td><td class="num">—</td><td class="num">3</td><td class="num">—</td><td class="num">3</td></tr>
-        <tr><td>Задняя дельта</td><td class="num">—</td><td class="num">3</td><td class="num">—</td><td class="num">3</td></tr>
-        <tr><td>Трицепс</td><td class="num">3</td><td class="num">2</td><td class="num">3</td><td class="num">8</td></tr>
-        <tr><td>Бицепс</td><td class="num">3</td><td class="num">2</td><td class="num">3</td><td class="num">8</td></tr>
-        <tr><td>Квадрицепс</td><td class="num">3</td><td class="num">—</td><td class="num">3</td><td class="num">6</td></tr>
-        <tr><td>Бицепс бедра</td><td class="num">—</td><td class="num">3</td><td class="num">2</td><td class="num">5</td></tr>
-        <tr><td>Икры</td><td class="num">—</td><td class="num">3</td><td class="num">—</td><td class="num">3</td></tr>
-      </table>
-    </div>
-  </section>
-
-  <!-- ================= ИСТОРИЯ ================= -->
-  <section class="page" id="page-hist">
-    <div class="card chartwrap">
-      <h3>📈 Прогресс по упражнению</h3>
-      <select class="field" id="exSel" onchange="renderProgChart()"></select>
-      <div class="seg" id="pseg"></div>
-      <div id="pchart"></div>
-    </div>
-    <div class="card">
-      <h3>➕ Добавить вес задним числом</h3>
-      <div class="setrow2">
-        <select class="field" id="hxEx" style="margin-top:0;flex:2"></select>
-        <input class="field" id="hxKg" type="number" inputmode="decimal" step="0.5" placeholder="кг" style="margin-top:0;width:70px">
-      </div>
-      <div class="setrow2">
-        <input class="field" id="hxDate" type="date" style="margin-top:0">
-        <button class="btn primary" style="width:40%" onclick="addHistWeight()">Добавить</button>
-      </div>
-    </div>
-    <div class="card">
-      <h3>📔 Дневник тренировок</h3>
-      <div id="logList"></div>
-      <p class="sub" id="logEmpty" style="display:none">Пока пусто. Заверши первую тренировку на вкладке «Зал».</p>
-    </div>
-    <div class="card">
-      <h3>💾 Резервные копии</h3>
-      <div class="setrow2"><button class="btn" onclick="backupJson()">📥 Скачать копию (JSON)</button></div>
-      <div class="setrow2"><button class="btn" onclick="document.getElementById('restoreInp').click()">📤 Восстановить из файла</button></div>
-      <div class="setrow2"><button class="btn" onclick="exportCsvLog()">📄 Дневник в CSV</button></div>
-      <div class="setrow2"><button class="btn" onclick="exportCsvWeights()">📄 Веса в CSV</button></div>
-      <input type="file" id="restoreInp" accept=".json" style="display:none" onchange="restoreJson(event)">
-    </div>
-  </section>
-</main>
-
-<!-- ================= НАСТРОЙКИ ================= -->
-<div id="settingsPanel" class="page" style="display:none;position:fixed;inset:0;z-index:80;background:var(--bg);overflow-y:auto;">
-  <header><h1>⚙️ <span>Настройки</span></h1>
-    <div style="flex:1"></div>
-    <div id="gear2" class="btn small" onclick="closeSettings()" style="background:var(--card2)">Закрыть</div>
-  </header>
-  <main>
-    <div class="card">
-      <h3>🔒 PIN-код</h3>
-      <div class="sub" id="pinState">Не установлен</div>
-      <div class="setrow2">
-        <input class="field" id="pinIn" type="tel" inputmode="numeric" maxlength="6" placeholder="Новый PIN" style="margin-top:0">
-        <button class="btn small" onclick="setPin()">Задать</button>
-      </div>
-      <div class="setrow2">
-        <button class="btn small" onclick="removePin()">Снять PIN</button>
-      </div>
-    </div>
-    <div class="card">
-      <h3>☁️ Синхронизация (Gist)</h3>
-      <p class="sub">Токен GitHub с правом gist. Данные уходят в приватный gist, доступ есть только у токена.</p>
-      <input class="field" id="tokenIn" placeholder="ghp_...">
-      <div class="setrow2">
-        <button class="btn primary small" onclick="saveToken()">Сохранить токен и синхронизировать</button>
-      </div>
-      <div class="setrow2">
-        <button class="btn small" onclick="pushNow(true)">Отправить в облако сейчас</button>
-        <button class="btn small" onclick="pullNow()">Загрузить из облака</button>
-      </div>
-      <div class="setrow2">
-        <button class="btn small" onclick="clearToken()">Отвязать облако</button>
-      </div>
-      <p class="sub" id="gistInfo" style="margin-top:8px"></p>
-    </div>
-  </main>
-</div>
-
-<!-- ================= PIN LOCK ================= -->
+<div class="ovl" id="setPanel"></div>
 <div id="lock">
-  <div class="lk-ic">🔒</div>
-  <div class="lk-hint">Введите PIN</div>
-  <input id="lockPin" type="tel" inputmode="numeric" maxlength="6">
-  <div class="lk-msg" id="lkMsg"></div>
-  <button class="lk-link" onclick="forgotPin()">Забыл PIN — войти заново</button>
+<div class="lt">Мой зал</div>
+<div style="color:var(--mut);font-size:14px">Введите PIN</div>
+<input class="inp" id="pinInp" type="password" inputmode="numeric" maxlength="4" style="width:140px;text-align:center;letter-spacing:8px">
+<button class="btn" style="width:140px" id="pinGo">Открыть</button>
+<button class="btn sec" style="width:140px" id="pinForgot">Забыл PIN</button>
 </div>
-
-<nav>
-  <button class="act" data-p="gym" onclick="go('gym')"><span class="ic">🏋️</span>Зал</button>
-  <button data-p="food" onclick="go('food')"><span class="ic">🍽</span>Еда</button>
-  <button data-p="cart" onclick="go('cart')"><span class="ic">🛒</span>Корзина</button>
-  <button data-p="weight" onclick="go('weight')"><span class="ic">⚖️</span>Вес</button>
-  <button data-p="hist" onclick="go('hist')"><span class="ic">📔</span>История</button>
-</nav>
-
 <div id="toast"></div>
 
 <script>
-"use strict";
-/* ================== ПРОГРАММА ================== */
-const PROG = {
-  pn:{title:'ПОНЕДЕЛЬНИК — грудь, спина',ex:[
-    {n:'Жим гантелей на наклонной скамье',s:'4 × 8–12',m:'Грудь'},
-    {n:'Разведения гантелей лёжа',s:'3 × 12–15',m:'Грудь'},
-    {n:'Тяга горизонтального блока широким хватом',s:'3 × 10–12',m:'Спина'},
-    {n:'Жим гантелей сидя (плечи)',s:'3 × 10–12',m:'Передняя дельта'},
-    {n:'Разгибания рук из-за головы стоя',s:'3 × 10–15',m:'Трицепс'},
-    {n:'Подъём EZ-штанги на бицепс',s:'3 × 10–15',m:'Бицепс'},
-    {n:'Жим ногами в тренажёре',s:'3 × 10–12',m:'Квадрицепс'}]},
-  sr:{title:'СРЕДА — спина, плечи',ex:[
-    {n:'Тяга верхнего блока к груди (или подтягивания с резинкой)',s:'4 × 6–12',m:'Спина'},
-    {n:'Тяга гантели в наклоне / рычажная тяга',s:'3 × 8–12',m:'Спина'},
-    {n:'Тяга нижнего блока узким хватом',s:'3 × 10–12',m:'Спина'},
-    {n:'Махи гантелями в стороны',s:'3 × 12–15',m:'Средняя дельта'},
-    {n:'Разведения в наклоне / обратная бабочка',s:'3 × 15–20',m:'Задняя дельта'},
-    {n:'Разгибания на канате (трицепс)',s:'2 × 10–15',m:'Трицепс'},
-    {n:'Подъём гантелей на бицепс «молот»',s:'2 × 10–15',m:'Бицепс'},
-    {n:'Сгибания ног лёжа',s:'3 × 12–15',m:'Бицепс бедра'},
-    {n:'Подъёмы на носки',s:'3 × 15–20',m:'Икры'}]},
-  pt:{title:'ПЯТНИЦА — плечи, грудь, руки',ex:[
-    {n:'Жим Арнольда',s:'3 × 8–12',m:'Плечи'},
-    {n:'Жим в тренажёре на грудь',s:'3 × 10–12',m:'Грудь'},
-    {n:'Тяга блока к поясу одной рукой',s:'3 × 10–12',m:'Спина'},
-    {n:'Подъём штанги перед собой',s:'2 × 12–15',m:'Передняя дельта'},
-    {n:'Суперсет: разгибания на канате + бицепс на нижнем блоке',s:'3 × 12–15',m:'Трицепс + Бицепс'},
-    {n:'Сгибания ног лёжа',s:'2 × 12–15',m:'Бицепс бедра'},
-    {n:'Разгибания ног в тренажёре',s:'3 × 12–15',m:'Квадрицепс'}]},
-  home:{title:'ДОМ — пресс и кор',ex:[
-    {n:'Планка',s:'3 × 40–60 с',m:'Кор'},
-    {n:'Скручивания',s:'3 × 15–20',m:'Пресс'},
-    {n:'Подъём ног лёжа',s:'3 × 10–15',m:'Пресс'},
-    {n:'Вакуум',s:'3 × 20–30 с',m:'Кор'}]}
-};
-const DAYS=[{k:'pn',l:'Пн'},{k:'home',l:'Дом (вт)'},{k:'sr',l:'Ср'},{k:'home2',l:'Дом (чт)'},{k:'pt',l:'Пт'}];
-const dayKey=k=>k==='home2'?'home':k;
-
-const CART=[
-  ['Куриные бёдра (с костью и кожей)','2 кг','Чижик, АШАН'],
-  ['Минтай — тушка без головы (не филе!)','1,2 кг','Чижик, Магнит'],
-  ['Творог 5% брикетом','7 × 200 г','АШАН (Артек 83 ₽)'],
-  ['Яйца С1','20 шт','АШАН (по акции)'],
-  ['Молоко 3,2%','1,5 л','Лента, Чижик'],
-  ['Овсянка (Геркулес)','700 г','Лента, Купер'],
-  ['Гречка','900 г','Пятёрочка'],
-  ['Рис','500 г','АШАН'],
-  ['Хлеб / хлебцы','—','любой'],
-  ['Бананы','2 кг','Магнит, Чижик'],
-  ['Яблоки','1 кг','Магнит'],
-  ['Овощи: капуста, морковь, огурцы','2,5 кг','зимой капуста дешевле'],
-  ['Масло, орехи, мёд, мелочи','—','—']
+'use strict';
+// ================= ДАННЫЕ ПРОГРАММЫ =================
+const DAYS=[
+{id:'mon',tab:'Пн',title:'Понедельник · грудь, спина',ex:[
+ ['Жим гантелей на наклонной скамье','4×8–12','Грудь',4],
+ ['Разведения гантелей лёжа','3×12–15','Грудь',3],
+ ['Тяга горизонтального блока широким хватом','3×10–12','Спина',3],
+ ['Жим гантелей сидя','3×10–12','Передняя дельта',3],
+ ['Разгибания рук из-за головы стоя','3×10–15','Трицепс',3],
+ ['Подъём EZ-штанги на бицепс','3×10–15','Бицепс',3],
+ ['Жим ногами в тренажёре','3×10–12','Квадрицепс',3]]},
+{id:'tue',tab:'Дом вт',title:'Вторник дома · пресс и кор',home:true,ex:[
+ ['Планка','3×40–60 с','Кор',3],
+ ['Скручивания','3×15–20','Кор',3],
+ ['Подъём ног лёжа','3×10–15','Кор',3],
+ ['Вакуум','3×20–30 с','Кор',3]]},
+{id:'wed',tab:'Ср',title:'Среда · спина, плечи',ex:[
+ ['Тяга верхнего блока к груди (или подтягивания с резинкой)','4×6–12','Спина',4],
+ ['Тяга гантели в наклоне / рычажная тяга','3×8–12','Спина',3],
+ ['Тяга нижнего блока узким хватом','3×10–12','Спина',3],
+ ['Махи гантелями в стороны','3×12–15','Средняя дельта',3],
+ ['Разведения в наклоне / обратная бабочка','3×15–20','Задняя дельта',3],
+ ['Разгибания на канате (трицепс)','2×10–15','Трицепс',2],
+ ['Подъём гантелей на бицепс «молот»','2×10–15','Бицепс',2],
+ ['Сгибания ног лёжа','3×12–15','Бицепс бедра',3],
+ ['Подъёмы на носки','3×15–20','Икры',3]]},
+{id:'thu',tab:'Дом чт',title:'Четверг дома · пресс и кор',home:true,ex:[
+ ['Планка','3×40–60 с','Кор',3],
+ ['Скручивания','3×15–20','Кор',3],
+ ['Подъём ног лёжа','3×10–15','Кор',3],
+ ['Вакуум','3×20–30 с','Кор',3]]},
+{id:'fri',tab:'Пт',title:'Пятница · плечи, грудь, руки',ex:[
+ ['Жим Арнольда','3×8–12','Плечи',3],
+ ['Жим в тренажёре на грудь','3×10–12','Грудь',3],
+ ['Тяга блока к поясу одной рукой','3×10–12','Спина',3],
+ ['Подъём штанги перед собой','2×12–15','Передняя дельта',2],
+ ['Суперсет: разгибания на канате + бицепс на нижнем блоке','3×12–15','Трицепс + Бицепс',3],
+ ['Сгибания ног лёжа','2×12–15','Бицепс бедра',2],
+ ['Разгибания ног в тренажёре','3×10–15','Квадрицепс',3]]}
 ];
+const VOL=[['Грудь','7','—','3','10','оптимум'],['Спина','3','10','3','16','акцент (осознанно)'],['Передняя дельта','3','—','3+2','8','оптимум'],['Средняя дельта','—','3','—','3','норма'],['Задняя дельта','—','3','—','3','норма'],['Трицепс','3','2','3','8','оптимум'],['Бицепс','3','2','3','8','оптимум'],['Квадрицепс','3','—','3','6','норма'],['Бицепс бедра','—','3','2','5','норма'],['Икры','—','3','—','3','минимум']];
+const FOOD=[
+ ['Завтрак','8:00','Овсянка 70 г (сухой) на молоке 200 мл + мёд 15 г; 2 яйца; 1 банан','640','30','18','78'],
+ ['Обед','13:00','Гречка 75 г (сухой); куриные бёдра без кожи 200 г; салат 200 г + 1 ч.л. масла','600','51','20','54'],
+ ['Перекус','16:30','Творог 5% 200 г; яблоко; хлебец','290','35','9','20'],
+ ['Перед залом','18:00','Банан + горсть орехов (~15 г)','230','4','10','26'],
+ ['ПРОТЕИН (шейк)','21:00','Протеин: 1 скуп (~30 г) на воде — 25 г белка','110','25','2','3'],
+ ['Ужин','21:30','Минтай 200 г (запечь); рис 60 г (сухой); овощи 150 г','410','36','3','54'],
+ ['ИТОГО','','','2280','180','62','235']];
+const REPL=[
+ ['Куриные бёдра 200 г','Тунец консервированный 2 банки / 2 яйца + творог / минтай 300 г'],
+ ['Минтай 200 г','Курица 180 г / сардина или сайра консервированная'],
+ ['Гречка, рис 60–75 г (сухой)','Макароны из твёрдых сортов 70 г / картофель 300 г / булгур'],
+ ['Овсянка','Яичница из 3 яиц с овощами + хлеб'],
+ ['Творог 200 г','Кефир 500 мл + 2 яйца (чуть хуже по белку)'],
+ ['Банан','2 хлебца с мёдом / горсть изюма ~30 г']];
+const TIPS=['Крупы взвешивать СУХИМИ, до варки (75 г сухой гречки = ~220 г варёной).','Белок в каждом приёме пищи — порция размером с ладонь.','Контроль: взвешивание утром натощак 2–3 раза в неделю. Норма: −0,3–0,5 кг в неделю.','Не падает вес — минус 100–150 ккал (резать гарниры, не белок). Падает быстрее 1 кг/нед — добавить гарнир.','Сладкое: до 300 ккал в день вместо перекуса. Алкоголь — редкий (один вечер с пивом = половина недельного прогресса).','Вода 2–2,5 л, кофе до 16:00.','В дни отдыха: шейк не пьём (или пьём и убираем 100 г творога). Приёмы пищи — те же, без пропусков.','Если шейк на молоке, а не на воде: +100 ккал → рис на ужин урезать до 50 г.'];
+const BASK=['Куриные бёдра — 2 кг','Минтай (тушка) — 1,2 кг','Творог 5% — 7 × 200 г','Яйца С1 — 20 шт','Молоко 3,2% — 1,5 л','Овсянка — 700 г','Гречка — 900 г','Рис — 500 г','Хлеб / хлебцы','Бананы — 2 кг','Яблоки — 1 кг','Овощи: капуста, морковь, огурцы','Масло, орехи, мёд, мелочи'];
+const TABS=[['gym','🏋️','Зал'],['food','🍲','Еда'],['basket','🧺','Корзина'],['weight','⚖️','Вес'],['history','📈','История']];
 
-/* ================== СОСТОЯНИЕ ================== */
-const LS='gymData_v3';
-let S=JSON.parse(localStorage.getItem(LS)||'{}');
-S.weights=S.weights||[]; S.log=S.log||[]; S.exW=S.exW||{}; S.exHist=S.exHist||{};
-S.setChecks=S.setChecks||{}; S.cart=S.cart||CART.map(()=>false);
-S.pinHash=S.pinHash||null; S.token=S.token||null; S.gistId=S.gistId||null;
-S.timerTs=S.timerTs||null; S.timerRun=S.timerRun||false;
-function save(){ S._updatedAt=Date.now(); localStorage.setItem(LS,JSON.stringify(S)); scheduleSync(); }
+// ================= СОСТОЯНИЕ =================
+const DEF={weights:[],logs:[],extra:[],exW:{},checked:{},basket:{},pin:'',tok:'',gid:'',updatedAt:0};
+let S=(function(){try{return Object.assign({},DEF,JSON.parse(localStorage.getItem('gym_data')||'{}'))}catch(e){return Object.assign({},DEF)}})();
+function save(){localStorage.setItem('gym_data',JSON.stringify(S))}
+function todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function parseDate(s){return new Date(s+'T12:00:00')}
+function fmtRus(s){const p=s.split('-');return p[2]+'.'+p[1]+'.'+p[0]}
+function fmtV(v){const r=Math.round(v*10)/10;return r%1===0?r.toFixed(0):r.toFixed(1)}
+function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+let curTab=localStorage.getItem('gym_tab')||'gym';
+const V=document.getElementById('view');
 
-function toast(t){ const el=document.getElementById('toast'); el.textContent=t; el.classList.add('show');
-  clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove('show'),2200); }
-
-/* ================== PIN ================== */
-function hashPin(p){ let h=0x811c9dc5; for(let i=0;i<p.length;i++){h^=p.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0;} return 'p'+h.toString(16)+p.length; }
-function setPin(){ const v=(document.getElementById('pinIn').value||'').trim();
-  if(v.length<4){toast('Минимум 4 цифры');return;} S.pinHash=hashPin(v); save(); renderPinState(); toast('PIN установлен'); document.getElementById('pinIn').value=''; }
-function removePin(){ S.pinHash=null; save(); renderPinState(); toast('PIN снят'); }
-function forgotPin(){ if(confirm('Локальные данные будут стёрты, облако вернёт их через токен. Продолжить?')){ localStorage.removeItem(LS); location.reload(); } }
-function renderPinState(){ document.getElementById('pinState').textContent = S.pinHash?'PIN установлен':'Не установлен'; }
-function checkLock(){ if(S.pinHash){ document.getElementById('lock').classList.add('show'); setTimeout(()=>document.getElementById('lockPin').focus(),100);} }
-document.getElementById('lockPin').addEventListener('input',e=>{
-  if(hashPin(e.target.value)===S.pinHash){ e.target.value=''; document.getElementById('lock').classList.remove('show'); }
-  else if(e.target.value.length>=4){ document.getElementById('lkMsg').textContent='Неверный PIN'; e.target.value=''; }
-  else document.getElementById('lkMsg').textContent='';
-});
-
-/* ================== НАВИГАЦИЯ ================== */
-function go(p){ document.querySelectorAll('.page').forEach(x=>x.classList.remove('act'));
-  if(p==='gym')document.getElementById('page-gym').classList.add('act');
-  if(p==='food')document.getElementById('page-food').classList.add('act');
-  if(p==='cart')document.getElementById('page-cart').classList.add('act');
-  if(p==='weight')document.getElementById('page-weight').classList.add('act');
-  if(p==='hist')document.getElementById('page-hist').classList.add('act');
-  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('act',b.dataset.p===p)); }
-function openSettings(){ renderPinState(); document.getElementById('tokenIn').value=S.token||'';
-  document.getElementById('gistInfo').textContent = S.gistId?('Gist подключён ✓'):'Облако не подключено';
-  document.getElementById('settingsPanel').style.display='block'; }
-function closeSettings(){ document.getElementById('settingsPanel').style.display='none'; }
-
-/* ================== СЕКУНДОМЕР ================== */
-let timerTick=null;
-function fmtT(sec){ const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;
-  return (h?h+':':'')+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0'); }
-function paintTimer(){ const el=document.getElementById('timer');
-  if(S.timerRun){ const sec=Math.floor((Date.now()-S.timerTs)/1000); el.textContent='⏱ '+fmtT(sec); el.classList.add('run'); }
-  else if(S.timerTs){ const sec=Math.floor(S.timerAcc/1000); el.textContent='⏸ '+fmtT(sec); el.classList.remove('run'); }
-  else { el.textContent='⏱ 00:00'; el.classList.remove('run'); } }
-S.timerAcc=S.timerAcc||0;
-function toggleTimer(){
-  if(S.timerRun){ S.timerAcc+=Date.now()-S.timerTs; S.timerRun=false; S.timerTs=null; }
-  else { S.timerTs=Date.now(); S.timerRun=true; }
-  save(); paintTimer();
+// ================= СИНХРОНИЗАЦИЯ (GIST) =================
+function setStatus(t,c){const d=document.getElementById('sdot');d.className='sdot'+(c?' '+c:'');const l=document.getElementById('statLine');if(l)l.textContent=t}
+async function ghReq(path,method,body){
+ const r=await fetch('https://api.github.com'+path,{method:method,headers:{'Authorization':'Bearer '+S.tok,'Accept':'application/vnd.github+json'},body:body?JSON.stringify(body):undefined});
+ if(!r.ok)throw new Error('GitHub: '+r.status);
+ return r.status===204?null:r.json();
 }
-let holdT=null;
-const timerEl=document.getElementById('timer');
-timerEl.addEventListener('click',()=>{ if(holdT) return; toggleTimer(); });
-timerEl.addEventListener('touchstart',()=>{ holdT=setTimeout(()=>{holdT='reset';
-  S.timerTs=null; S.timerRun=false; S.timerAcc=0; save(); paintTimer(); toast('Секундомер сброшен');},600); },{passive:true});
-timerEl.addEventListener('touchend',()=>{ clearTimeout(holdT); setTimeout(()=>holdT=null,50); },{passive:true});
-setInterval(()=>{ if(S.timerRun) paintTimer(); },1000);
+async function pushCloud(){
+ if(!S.tok){setStatus('Облако не настроено','');return}
+ clearTimeout(pushT);
+ try{setStatus('Синхронизация…','y');
+  const body={files:{'gym-data.json':{content:JSON.stringify(S)}}};
+  if(S.gid){await ghReq('/gists/'+S.gid,'PATCH',body)}
+  else{const g=await ghReq('/gists','POST',Object.assign({public:false},body));S.gid=g.id;save()}
+  setStatus('Сохранено в облако ✓','g');
+ }catch(e){setStatus('Ошибка синхронизации: '+e.message,'r')}
+}
+let pushT=null;
+function mark(){S.updatedAt=Date.now();save();if(!S.tok)return;clearTimeout(pushT);pushT=setTimeout(pushCloud,4000)}
+async function findGist(){
+ const list=await ghReq('/gists','GET');
+ return (list||[]).find(g=>g.files&&g.files['gym-data.json'])||null;
+}
+async function bootSync(){
+ if(!S.tok){setStatus('Облако не настроено','');return}
+ try{setStatus('Проверяю облако…','y');
+  const g=await findGist();
+  if(g){S.gid=g.id;save();
+   const rem=JSON.parse((g.files['gym-data.json']||{}).content||'{}');
+   if((rem.updatedAt||0)>S.updatedAt){const tok=S.tok;S=Object.assign({},DEF,rem);S.tok=tok;save();renderAll();setStatus('Данные из облака загружены ✓','g');return}
+  }
+  setStatus('Сохранено в облако ✓','g');
+  pushCloud();
+ }catch(e){setStatus('Ошибка синхронизации: '+e.message,'r')}
+}
 
-/* ================== ЗАЛ ================== */
-let curDay;
-function detectDay(){ const d=new Date().getDay();
-  return {1:'pn',2:'home',3:'sr',4:'home2',5:'pt'}[d] || 'pn'; }
-function renderDayTabs(){ const c=document.getElementById('dayTabs'); c.innerHTML='';
-  DAYS.forEach(d=>{ const b=document.createElement('button'); b.textContent=d.l;
-    if(curDay===d.k)b.classList.add('act');
-    b.onclick=()=>{ curDay=d.k; localStorage.setItem('gym_lastDay',d.k); renderGym(); };
-    c.appendChild(b); }); }
-function today(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+// ================= СЕКУНДОМЕР =================
+let SW={run:false,start:0,acc:0};
+try{SW=Object.assign(SW,JSON.parse(localStorage.getItem('gym_sw')||'{}'))}catch(e){}
+const chip=document.getElementById('swChip');
+function swMs(){return SW.acc+(SW.run?Date.now()-SW.start:0)}
+function swText(){let t=Math.floor(swMs()/1000);const h=Math.floor(t/3600);t%=3600;const m=Math.floor(t/60),s=t%60;const p=n=>String(n).padStart(2,'0');return h>0?p(h)+':'+p(m)+':'+p(s):p(m)+':'+p(s)}
+function swDraw(){chip.textContent='⏱ '+swText();chip.classList.toggle('run',SW.run)}
+function swSave(){localStorage.setItem('gym_sw',JSON.stringify(SW))}
+setInterval(()=>{if(SW.run){swDraw()}},1000);
+let lpT=null,lpFired=false;
+chip.addEventListener('pointerdown',()=>{lpFired=false;lpT=setTimeout(()=>{lpFired=true;SW={run:false,start:0,acc:0};swSave();swDraw();toast('Секундомер сброшен')},550)});
+chip.addEventListener('pointerup',()=>{clearTimeout(lpT);if(lpFired)return;if(SW.run){SW.acc=swMs();SW.run=false}else{SW.start=Date.now();SW.run=true}swSave();swDraw()});
+chip.addEventListener('pointercancel',()=>clearTimeout(lpT));
+swDraw();
+
+// ================= ГРАФИК (SVG) =================
+function drawChart(box,pts,opt){
+ const W=350,H=225,pl=38,pr=10,pt=14,pb=32;
+ const now=Date.now();let x0,x1;
+ if(opt.span){x1=now;x0=now-opt.span}
+ else{const last=pts.length?pts[pts.length-1].t:now;const first=pts.length?pts[0].t:now-6*864e5;x1=Math.max(last,now);x0=Math.min(first,x1-6*864e5)}
+ const vis=pts.filter(p=>p.t>=x0-12*36e5&&p.t<=x1+12*36e5).sort((a,b)=>a.t-b.t);
+ const vs=vis.map(p=>p.v);
+ let lo=vs.length?Math.min(...vs):0,hi=vs.length?Math.max(...vs):1;
+ if(hi-lo<1){lo-=1;hi+=1}
+ const pad=(hi-lo)*0.14;lo-=pad;hi+=pad;
+ const X=t=>pl+(t-x0)/(x1-x0)*(W-pl-pr);
+ const Y=v=>pt+(1-(v-lo)/(hi-lo))*(H-pt-pb);
+ let g='';
+ for(let i=0;i<=3;i++){const val=lo+(hi-lo)*i/3,y=Y(val);g+='<line x1="'+pl+'" y1="'+y.toFixed(1)+'" x2="'+(W-pr)+'" y2="'+y.toFixed(1)+'" stroke="#232b38"/><text x="'+(pl-5)+'" y="'+(y+3).toFixed(1)+'" fill="#8b95a7" font-size="9" text-anchor="end">'+fmtV(val)+'</text>'}
+ const MON=['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
+ const span=x1-x0;let ticks=[];
+ if(span<=9*864e5){
+  const d=new Date(x0);d.setHours(0,0,0,0);
+  while(+d<=x1){if(+d>=x0)ticks.push([+d,d.getDate()===1?'1 '+MON[d.getMonth()]:String(d.getDate())]);d.setDate(d.getDate()+1)}
+ }else if(span<=32*864e5){
+  const d=new Date(x0);d.setHours(0,0,0,0);let i=0;
+  while(+d<=x1){if(+d>=x0&&i%5===0)ticks.push([+d,d.getDate()===1?MON[d.getMonth()]:String(d.getDate())]);d.setDate(d.getDate()+1);i++}
+ }else{
+  const d=new Date(x0);d.setDate(1);d.setHours(0,0,0,0);
+  while(+d<=x1){if(+d>=x0)ticks.push([+d,d.getMonth()===0?String(d.getFullYear()):MON[d.getMonth()]]);d.setMonth(d.getMonth()+1)}
+ }
+ ticks.forEach(function(tk){const x=X(tk[0]).toFixed(1);g+='<line x1="'+x+'" y1="'+pt+'" x2="'+x+'" y2="'+(H-pb)+'" stroke="#1b212b" stroke-width="1"/><text x="'+x+'" y="'+(H-pb+15)+'" fill="#8b95a7" font-size="9" text-anchor="middle">'+tk[1]+'</text>'});
+ if(vis.length){
+  const line=vis.map((p,i)=>(i?'L':'M')+X(p.t).toFixed(1)+' '+Y(p.v).toFixed(1)).join(' ');
+  const base=(H-pb).toFixed(1);
+  g+='<path d="'+line+' L'+X(vis[vis.length-1].t).toFixed(1)+' '+base+' L'+X(vis[0].t).toFixed(1)+' '+base+' Z" fill="#ff5a3c" opacity="0.1"/>';
+  g+='<polyline points="'+vis.map(p=>X(p.t).toFixed(1)+','+Y(p.v).toFixed(1)).join(' ')+'" fill="none" stroke="#ff5a3c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>';
+  vis.forEach(p=>{g+='<circle cx="'+X(p.t).toFixed(1)+'" cy="'+Y(p.v).toFixed(1)+'" r="3.4" fill="#ff5a3c"/>'});
+  const lp=vis[vis.length-1];
+  g+='<text x="'+(X(lp.t)-7).toFixed(1)+'" y="'+(Y(lp.v)-9).toFixed(1)+'" fill="#fff" font-size="10.5" font-weight="700" text-anchor="end">'+fmtV(lp.v)+'</text>';
+ }else{
+  g='<text x="'+(W/2)+'" y="'+(H/2)+'" fill="#5b6472" font-size="12.5" text-anchor="middle">Нет данных за этот период</text>';
+ }
+ box.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;display:block">'+g+'</svg>';
+}
+
+// ================= ВКЛАДКА: ЗАЛ =================
+let curDay=localStorage.getItem('gym_day')||'mon';
 function renderGym(){
-  renderDayTabs();
-  const key=dayKey(curDay), day=PROG[key], date=today();
-  document.getElementById('exList').innerHTML='';
-  day.ex.forEach((ex,i)=>{
-    const div=document.createElement('div'); div.className='ex';
-    const nSets=parseInt(ex.s)||3;
-    const checks=(S.setChecks[date]||{})[i]||[];
-    const w=S.exW[ex.n]||'';
-    div.innerHTML='<div class="name">'+(i+1)+'. '+ex.n+'</div><div class="meta">'+ex.s+' · '+ex.m+'</div>';
-    const row=document.createElement('div'); row.className='setrow';
-    const sets=document.createElement('div'); sets.className='sets';
-    for(let k=0;k<nSets;k++){ const s=document.createElement('div'); s.className='set'+(checks[k]?' done':'');
-      s.textContent=k+1; s.onclick=()=>{ const all=S.setChecks[date]||{}; const arr=all[i]||[];
-        arr[k]=!arr[k]; all[i]=arr; S.setChecks[date]=all; save(); renderGym(); };
-      sets.appendChild(s); }
-    row.appendChild(sets);
-    const wp=document.createElement('div'); wp.className='winp';
-    const inp=document.createElement('input'); inp.type='number'; inp.inputMode='decimal'; inp.step='0.5';
-    inp.placeholder='вес, кг'; inp.value=w;
-    inp.addEventListener('focus',function(){ this.select(); });
-    inp.addEventListener('input',()=>{ S.exW[ex.n]=inp.value; saveSoft(); });
-    wp.appendChild(inp); row.appendChild(wp);
-    div.appendChild(row);
-    div.insertAdjacentHTML('beforeend','<div class="hint">Квадрат — подход. Поле — вес (сам сохраняется).</div>');
-    document.getElementById('exList').appendChild(div);
-  });
+ const d=DAYS.find(x=>x.id===curDay)||DAYS[0];curDay=d.id;localStorage.setItem('gym_day',curDay);
+ const today=todayStr();const chk=S.checked[today]||{};
+ let h='<div class="chips">'+DAYS.map(x=>'<button class="chip'+(x.id===curDay?' on':'')+'" data-day="'+x.id+'">'+x.tab+'</button>').join('')+'</div>';
+ h+='<div class="card"><div class="cardt">'+esc(d.title)+'</div><div class="note">Разминка: 5–7 мин кардио + 1–2 разминочных подхода. Отдых: база 90–120 с, изоляция 60–90 с. Прогрессия: верхняя граница повторов во всех подходах → +2,5 кг. Не хватает времени — режь изоляцию в середине, а не базу. 10–15 мин ходьбы на дорожке после.</div></div>';
+ h+=d.ex.map(function(e,i){
+  const key=d.id+':'+i;const arr=chk[key]||[];
+  const btns=Array.from({length:e[3]},(_,j)=>'<button class="setb'+(arr[j]?' done':'')+'" data-ex="'+key+'" data-i="'+j+'">'+(j+1)+'</button>').join('');
+  return '<div class="card"><div class="exrow"><div class="exname">'+(i+1)+'. '+esc(e[0])+'</div><div class="extag">'+esc(e[2])+'</div></div><div class="exsub">'+esc(e[1])+'</div><div class="setrow">'+btns+'</div><input class="inp wgt" data-ex="'+key+'" data-name="'+esc(e[0])+'" inputmode="decimal" placeholder="Вес, кг" value="'+(S.exW[e[0]]!=null?S.exW[e[0]]:'')+'"></div>';
+ }).join('');
+ h+='<button class="btn" id="finishBtn">Завершить и записать в историю</button>';
+ V.innerHTML=h;
+ V.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{curDay=b.dataset.day;localStorage.setItem('gym_day',curDay);renderGym()});
+ V.querySelectorAll('.setb').forEach(b=>b.onclick=()=>{
+  const k=b.dataset.ex;const arr=(S.checked[today]=S.checked[today]||{})[k]=S.checked[today][k]||[];
+  arr[b.dataset.i]=!arr[b.dataset.i];b.classList.toggle('done');mark();
+ });
+ V.querySelectorAll('.wgt').forEach(b=>{
+  b.onfocus=()=>{b.select()};
+  b.oninput=()=>{S.exW[b.dataset.name]=b.value;mark()};
+ });
+ document.getElementById('finishBtn').onclick=finish;
 }
-function saveSoft(){ S._updatedAt=Date.now(); localStorage.setItem(LS,JSON.stringify(S)); scheduleSync(); }
-function finishWorkout(){
-  const key=dayKey(curDay), day=PROG[key], date=today();
-  const entries=[]; const checks=S.setChecks[date]||{};
-  day.ex.forEach((ex,i)=>{ const arr=checks[i]||[];
-    entries.push({n:ex.n, sets:ex.s, m:ex.m, done:arr.filter(Boolean).length+'/'+(parseInt(ex.s)||3),
-      w:S.exW[ex.n]||''}); });
-  if(entries.every(e=>e.done==='0/'+(parseInt(e.sets)||3)) && !entries.some(e=>e.w)){
-    if(!confirm('Ничего не отмечено. Всё равно записать день?')) return; }
-  entries.forEach(en=>{ if(en.w){ S.exHist[en.n]=(S.exHist[en.n]||[]).filter(x=>x.date!==date);
-    S.exHist[en.n].push({date,kg:parseFloat(en.w)}); } });
-  S.log.unshift({date, day:day.title, entries}); save();
-  toast('Записано в дневник ✓');
+function finish(){
+ const d=DAYS.find(x=>x.id===curDay);const today=todayStr();const chk=S.checked[today]||{};
+ const items=d.ex.map(function(e,i){const arr=chk[d.id+':'+i]||[];return{n:e[0],r:e[1],w:S.exW[e[0]]||'',sets:arr.filter(Boolean).length,of:e[3]}});
+ S.logs.push({d:today,day:d.id,items});
+ d.ex.forEach((e,i)=>{delete chk[d.id+':'+i]});
+ if(!Object.keys(chk).length)delete S.checked[today];
+ save();mark();toast('Записано в дневник ✓');renderGym();
 }
 
-/* ================== КОРЗИНА ================== */
-function renderCart(){ const c=document.getElementById('cartList'); c.innerHTML='';
-  CART.forEach((it,i)=>{ const row=document.createElement('div'); row.className='cart-item'+(S.cart[i]?' done':'');
-    row.innerHTML='<input type="checkbox" '+(S.cart[i]?'checked':'')+'><div class="txt"><div class="n">'+it[0]+'</div><div class="q">'+it[1]+' · '+it[2]+'</div></div>';
-    row.querySelector('input').onchange=e=>{ S.cart[i]=e.target.checked; save(); renderCart(); };
-    c.appendChild(row); }); }
-function clearCart(){ S.cart=S.cart.map(()=>false); save(); renderCart(); toast('Отметки сброшены'); }
-
-/* ================== ГРАФИКИ (SVG, без внешних библиотек) ================== */
-function dedupe(pts){ // pts отсортированы по дате, оставляем последнюю запись в дне
-  const m={}; pts.forEach(p=>m[p.d]=p); return Object.values(m).sort((a,b)=>a.d<b.d?-1:1); }
-function inRange(p, days){ const cut=new Date(); cut.setHours(0,0,0,0); cut.setDate(cut.getDate()-days+1);
-  return p.dt>=cut; }
-
-function buildSVG(pts, days){
-  // pts: [{dt:Date, v:Number}], отсортированы
-  if(pts.length===0) return '<div class="nodata">Нет данных за этот период — добавьте хотя бы одну запись</div>';
-  const W=340,H=190,L=38,R=10,T=12,B=26, pw=W-L-R, ph=H-T-B;
-  const t0=pts[0].dt.getTime(), t1=Math.max(pts[pts.length-1].dt.getTime(), Date.now());
-  const vs=pts.map(p=>p.v); let vmin=Math.min(...vs), vmax=Math.max(...vs);
-  if(vmax-vmin<0.6){ const mid=(vmax+vmin)/2; vmin=mid-0.4; vmax=mid+0.4; }
-  else { const pad=(vmax-vmin)*0.15; vmin-=pad; vmax+=pad; }
-  const X=t=>L+pw*(t-t0)/Math.max(t1-t0,1);
-  const Y=v=>T+ph*(1-(v-vmin)/(vmax-vmin));
-  let s='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;display:block">';
-  // сетка
-  for(let i=0;i<=3;i++){ const v=vmin+(vmax-vmin)*i/3, y=Y(v);
-    s+='<line x1="'+L+'" y1="'+y+'" x2="'+(W-R)+'" y2="'+y+'" stroke="#2c313c" stroke-width="1"/>';
-    s+='<text x="2" y="'+(y+3)+'">'+v.toFixed(1)+'</text>'; }
-  // галочки по оси X: разбивка по дням
-  const now=new Date(); now.setHours(0,0,0,0);
-  const MON=['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
-  let ticks=[];
-  if(days<=7){ for(let i=0;i<days;i++){ const d=new Date(now); d.setDate(d.getDate()-days+1+i);
-      ticks.push({t:d.getTime(), l:days<=7?String(d.getDate()):String(d.getDate())+'.'+String(d.getMonth()+1).padStart(2,'0')}); } }
-  else if(days<=31){ for(let i=days;i>=0;i-=5){ const d=new Date(now); d.setDate(d.getDate()-i);
-      ticks.push({t:d.getTime(), l:days<=31?String(d.getDate()):String(d.getDate())+'.'+String(d.getMonth()+1).padStart(2,'0')}); } }
-  else { const first=new Date(now); first.setDate(first.getDate()-days+1);
-      let m=new Date(first.getFullYear(), first.getMonth(), 1);
-      while(m.getTime()<t1){ if(m.getTime()>=t0-days*0) ticks.push({t:m.getTime(), l:MON[m.getMonth()]});
-        m.setMonth(m.getMonth()+1); }
-      if(ticks.length===0) ticks.push({t:t0,l:MON[first.getMonth()]}); }
-  ticks.forEach(t=>{ const x=Math.max(L,Math.min(W-R,X(t.t)));
-    s+='<line x1="'+x+'" y1="'+(T+ph)+'" x2="'+x+'" y2="'+(T+ph+4)+'" stroke="#2c313c"/>';
-    s+='<text x="'+x+'" y="'+(H-8)+'" text-anchor="middle">'+t.l+'</text>'; });
-  // линия
-  const line=pts.map((p,i)=>(i?'L':'M')+X(p.dt.getTime()).toFixed(1)+' '+Y(p.v).toFixed(1)).join(' ');
-  s+='<path d="'+line+'" fill="none" stroke="#ff5a3c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
-  pts.forEach(p=>{ s+='<circle cx="'+X(p.dt.getTime()).toFixed(1)+'" cy="'+Y(p.v).toFixed(1)+'" r="3.5" fill="#ff5a3c" stroke="#0f1115" stroke-width="1.5"/>'; });
-  s+='</svg>';
-  return s;
+// ================= ВКЛАДКА: ЕДА =================
+function renderFood(){
+ let h='<div class="card"><div class="cardt">План питания на день — ~2280 ккал</div><div class="note">Белки ~180 г · Жиры ~62 г · Углеводы ~235 г (с учётом протеина)</div><div style="height:10px"></div><table class="tbl"><tr><th>Приём</th><th>Что есть</th><th class="r">К</th><th class="r">Б</th><th class="r">Ж</th><th class="r">У</th></tr>';
+ h+=FOOD.map(r=>'<tr><td style="white-space:nowrap"><b>'+esc(r[0])+'</b><br><span style="color:var(--mut);font-size:11px">'+r[1]+'</span></td><td>'+esc(r[2])+'</td><td class="r">'+r[3]+'</td><td class="r">'+r[4]+'</td><td class="r">'+r[5]+'</td><td class="r">'+r[6]+'</td></tr>').join('');
+ h+='</table></div>';
+ h+='<div class="card"><div class="cardt">Памятка</div>'+TIPS.map(t=>'<div class="jr">• '+esc(t)+'</div>').join('')+'</div>';
+ h+='<div class="card"><div class="cardt">Таблица замен</div><div class="note">Взаимозаменяемы, БЖУ примерно то же</div><div style="height:8px"></div>';
+ h+=REPL.map(r=>'<details><summary>'+esc(r[0])+'</summary><div class="repl">Можно: '+esc(r[1])+'</div></details>').join('');
+ h+='</div>';
+ V.innerHTML=h;
 }
-function collectWeights(){ return S.weights.map(w=>({dt:new Date(w.date+'T00:00:00'), v:w.kg, d:w.date}))
-  .sort((a,b)=>a.dt-b.dt); }
-function collectEx(ex){ return (S.exHist[ex]||[]).map(w=>({dt:new Date(w.date+'T00:00:00'), v:w.kg, d:w.date}))
-  .sort((a,b)=>a.dt-b.dt); }
 
-/* ================== ВЕС ================== */
-function addWeight(){ const kg=parseFloat(document.getElementById('wkg').value);
-  if(!kg||kg<25||kg>400){ toast('Введите корректный вес'); return; }
-  const date=document.getElementById('wdate').value||today();
-  S.weights=S.weights.filter(w=>w.date!==date); S.weights.push({date,kg});
-  document.getElementById('wkg').value=''; save(); renderWeight(); toast('Вес записан ✓'); }
-function delWeight(date){ S.weights=S.weights.filter(w=>w.date!==date); save(); renderWeight(); }
+// ================= ВКЛАДКА: КОРЗИНА =================
+function renderBasket(){
+ BASK.forEach(n=>{if(!(n in S.basket))S.basket[n]=false});
+ let h='<div class="card"><div class="cardt">Недельная корзина</div>';
+ h+=BASK.map(n=>'<label class="chkrow'+(S.basket[n]?' done':'')+'"><input type="checkbox" data-b="'+esc(n)+'"'+(S.basket[n]?' checked':'')+'><span>'+esc(n)+'</span></label>').join('');
+ h+='<button class="btn sec" id="clearBasket">Очистить отметки</button></div>';
+ h+='<div class="card"><div class="note">Ориентир по ценам (Ростов-на-Дону): неделя ~3400–3900 ₽, месяц ~15 000–17 000 ₽. СТМ-бренды (Щедрый год, Светаево, Каждый день) на 20–30% дешевле брендов. Филе минтая 750–800 ₽/кг — вдвое дороже тушки. Бескостное филе бедра 430–630 ₽/кг против ~250 ₽ за обычное бедро. Протеин — раз в месяц, ~1500–2000 ₽/кг (~30 скупов).</div></div>';
+ V.innerHTML=h;
+ V.querySelectorAll('input[data-b]').forEach(c=>c.onchange=()=>{S.basket[c.dataset.b]=c.checked;save();mark();c.closest('.chkrow').classList.toggle('done',c.checked)});
+ document.getElementById('clearBasket').onclick=()=>{BASK.forEach(n=>S.basket[n]=false);save();mark();renderBasket();toast('Отметки сброшены')};
+}
+
+// ================= ВКЛАДКА: ВЕС =================
+let wPeriod=localStorage.getItem('gym_wp')||'w';
+function weightsPoints(){return S.weights.map(x=>({t:parseDate(x.d).getTime(),v:parseFloat(x.k)})).filter(p=>p.v>0).sort((a,b)=>a.t-b.t)}
 function renderWeight(){
-  const list=S.weights.slice().sort((a,b)=>a.date<b.date?1:-1);
-  const c=document.getElementById('wlist');
-  c.innerHTML=list.length?'':'<p class="sub">Записей пока нет.</p>';
-  list.forEach(w=>{ const row=document.createElement('div'); row.className='wrow';
-    const dt=new Date(w.date+'T00:00:00');
-    row.innerHTML='<span class="kg">'+w.kg+' кг</span><span class="dt">'+
-      dt.toLocaleDateString('ru-RU',{day:'2-digit',month:'long',weekday:'short'})+'</span>';
-    const del=document.createElement('button'); del.className='del'; del.textContent='✕';
-    del.onclick=()=>{ if(confirm('Удалить запись '+w.date+'?')) delWeight(w.date); };
-    row.appendChild(del); c.appendChild(row); });
-  renderWChart();
+ let h='<div class="seg" id="wpSeg"><button data-p="w"'+(wPeriod==='w'?' class="on"':'')+'>Неделя</button><button data-p="m"'+(wPeriod==='m'?' class="on"':'')+'>Месяц</button><button data-p="y"'+(wPeriod==='y'?' class="on"':'')+'>Год</button></div>';
+ h+='<div class="card"><div class="cardt">Динамика веса</div><div id="wChart"></div><div class="note" style="margin-top:6px">Норма: −0,3–0,5 кг в неделю. Взвешивай утром натощак 2–3 раза в неделю.</div></div>';
+ h+='<div class="card"><div class="cardt">Добавить взвешивание</div><div class="row"><input class="inp" type="date" id="wDate" value="'+todayStr()+'"><input class="inp" id="wKg" inputmode="decimal" placeholder="кг"></div><button class="btn" id="addWBtn">Записать</button></div>';
+ h+='<div class="card"><div class="cardt">История взвешиваний</div>';
+ const w=[...S.weights].sort((a,b)=>b.d.localeCompare(a.d));
+ h+=w.length?w.map((x,i)=>'<div class="jrrow"><b>'+fmtRus(x.d)+'</b> — '+x.k+' кг<button class="delw" data-i="'+S.weights.indexOf(x)+'">✕</button></div>').join(''):'<div class="note">Пока пусто — запиши первое взвешивание.</div>';
+ h+='</div>';
+ h+='<div class="card"><div class="cardt">Объём по мышцам</div><div class="note">Рабочие подходы в неделю по группам</div><div style="height:8px"></div><table class="tbl"><tr><th>Мышца</th><th>Пн</th><th>Ср</th><th>Пт</th><th>Итого</th></tr>';
+ h+=VOL.map(r=>'<tr><td>'+r[0]+'</td><td class="r">'+r[1]+'</td><td class="r">'+r[2]+'</td><td class="r">'+r[3]+'</td><td class="r"><b>'+r[4]+'</b> <span style="color:var(--mut);font-size:11px">'+r[5]+'</span></td></tr>').join('');
+ h+='</table><div class="note" style="margin-top:10px">Косвенная нагрузка: трицепс работает во всех 13 жимовых подходах, бицепс — во всех 16 тяговых. Рост мышц дают три вещи: объём (есть) + прогрессия весов + близость к отказу (за 1–2 повтора). Плюс белок ~180 г/день и сон 7–8 часов.</div></div>';
+ V.innerHTML=h;
+ const span=wPeriod==='w'?7*864e5:(wPeriod==='m'?31*864e5:366*864e5);
+ drawChart(document.getElementById('wChart'),weightsPoints(),{span:span});
+ V.querySelectorAll('#wpSeg button').forEach(b=>b.onclick=()=>{wPeriod=b.dataset.p;localStorage.setItem('gym_wp',wPeriod);renderWeight()});
+ V.querySelectorAll('.delw').forEach(b=>b.onclick=()=>{S.weights.splice(+b.dataset.i,1);save();mark();renderWeight()});
+ document.getElementById('addWBtn').onclick=()=>{
+  const d=document.getElementById('wDate').value,k=parseFloat(document.getElementById('wKg').value.replace(',','.'));
+  if(!d||!(k>0)){toast('Введи дату и вес');return}
+  const ex=S.weights.find(x=>x.d===d);
+  if(ex){ex.k=k}else{S.weights.push({d:d,k:k})}
+  S.weights.sort((a,b)=>a.d.localeCompare(b.d));save();mark();renderWeight();toast('Записано ✓');
+ };
 }
 
-/* селектор периода */
-function mkSeg(id, get, set){ const c=document.getElementById(id); c.innerHTML='';
-  [['w','Неделя'],['m','Месяц'],['y','Год']].forEach(([k,l])=>{
-    const b=document.createElement('button'); b.textContent=l; if(get()===k)b.classList.add('act');
-    b.onclick=()=>{ set(k); mkSeg(id,get,set); get()==k; }; c.appendChild(b); }); }
-let wPeriod=localStorage.getItem('gym_wPeriod')||'m';
-let pPeriod=localStorage.getItem('gym_pPeriod')||'m';
-function renderWChart(){ const days=wPeriod==='w'?7:wPeriod==='m'?31:365;
-  let pts=collectWeights().filter(p=>inRange(p,days));
-  pts=dedupe(pts.map(p=>({dt:p.dt,v:p.v})));
-  document.getElementById('wchart').innerHTML=buildSVG(pts,days); }
-function renderProgChart(){ const ex=document.getElementById('exSel').value; if(!ex)return;
-  const days=pPeriod==='w'?7:pPeriod==='m'?31:365;
-  let pts=collectEx(ex).filter(p=>inRange(p,days));
-  pts=dedupe(pts);
-  document.getElementById('pchart').innerHTML=buildSVG(pts,days); }
-
-function renderSel(){ const exs=new Set();
-  Object.keys(PROG).forEach(k=>PROG[k].ex.forEach(e=>exs.add(e.n)));
-  Object.keys(S.exHist).forEach(e=>exs.add(e));
-  const arr=[...exs].sort(); const c=document.getElementById('exSel'), c2=document.getElementById('hxEx');
-  c.innerHTML=''; c2.innerHTML='';
-  arr.forEach(e=>{ c.insertAdjacentHTML('beforeend','<option>'+e+'</option>');
-    c2.insertAdjacentHTML('beforeend','<option>'+e+'</option>'); });
-  if(S.lastEx && arr.includes(S.lastEx)) c.value=S.lastEx; }
-
-function addHistWeight(){ const ex=document.getElementById('hxEx').value;
-  const kg=parseFloat(document.getElementById('hxKg').value);
-  const date=document.getElementById('hxDate').value||today();
-  if(!kg){ toast('Введите вес'); return; }
-  S.lastEx=ex; S.exHist[ex]=(S.exHist[ex]||[]).filter(w=>w.date!==date); S.exHist[ex].push({date,kg});
-  save(); renderSel(); renderProgChart(); toast('Добавлено ✓'); }
-
-/* ================== ДНЕВНИК ================== */
-function renderLog(){ const c=document.getElementById('logList');
-  c.innerHTML=S.log.length?'':'<p class="sub" style="display:block">Пока пусто. Заверши первую тренировку на вкладке «Зал».</p>';
-  S.log.forEach(e=>{ const div=document.createElement('div'); div.className='logentry';
-    const dt=new Date(e.date+'T00:00:00');
-    let h='<div class="d">'+dt.toLocaleDateString('ru-RU',{day:'2-digit',month:'long',year:'numeric'})+' · '+e.day+'</div>';
-    e.entries.forEach(en=>{ h+='<div class="ln"><span>'+en.n+'</span><span>'+en.done+(en.w?' · '+en.w+' кг':'')+'</span></div>'; });
-    div.innerHTML=h; c.appendChild(div); });
+// ================= ВКЛАДКА: ИСТОРИЯ =================
+function exNames(){
+ const set=[];DAYS.forEach(d=>d.ex.forEach(e=>{if(!set.includes(e[0]))set.push(e[0])}));
+ (S.extra||[]).forEach(x=>{if(!set.includes(x.n))set.push(x.n)});
+ S.logs.forEach(l=>l.items.forEach(it=>{if(!set.includes(it.n))set.push(it.n)}));
+ return set;
 }
-
-/* ================== ЭКСПОРТ / КОПИИ ================== */
-function dl(name,content,type){ const a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([content],{type})); a.download=name; a.click(); }
-function backupJson(){ dl('gym-backup-'+today()+'.json',JSON.stringify(S,null,2),'application/json'); }
-function restoreJson(ev){ const f=ev.target.files[0]; if(!f)return;
-  const r=new FileReader(); r.onload=()=>{ try{ const o=JSON.parse(r.result);
-    if(!confirm('Заменить текущие данные содержимым файла?')) return;
-    S=Object.assign(S,o); save(); initRender(); toast('Восстановлено ✓'); }catch(e){ toast('Файл повреждён'); } };
-  r.readAsText(f); }
-function exportCsvWeights(){ let csv='Дата;Вес кг\n';
-  collectWeights().forEach(p=>csv+=p.d+';'+String(p.v).replace('.',',')+'\n');
-  dl('weights-'+today()+'.csv','\ufeff'+csv,'text/csv'); }
-function exportCsvLog(){ let csv='Дата;День;Упражнение;Подходы;Отмечено;Вес\n';
-  S.log.slice().reverse().forEach(e=>e.entries.forEach(en=>csv+=[e.date,e.day,en.n,en.sets,en.done,en.w].join(';')+'\n'));
-  dl('workout-log-'+today()+'.csv','\ufeff'+csv,'text/csv'); }
-
-/* ================== СИНХРОНИЗАЦИЯ (Gist) ================== */
-const GH='https://api.github.com';
-function setDot(cls){ const d=document.getElementById('syncDot'); d.className=cls; }
-let syncT=null;
-function scheduleSync(){ if(syncT)clearTimeout(syncT); if(S.token) syncT=setTimeout(()=>pushNow(false),4000); }
-async function ghFetch(url,opts){ opts=opts||{}; opts.headers=Object.assign({'Authorization':'token '+S.token,
-  'Accept':'application/vnd.github+json','Content-Type':'application/json'},opts.headers||{});
-  const r=await fetch(GH+url,opts); if(r.status===401||r.status===403) throw new Error('Токен не работает');
-  return r; }
-function payload(){ return JSON.stringify(Object.assign({},S,{token:undefined,pinHash:undefined})); }
-async function findGist(){ const r=await ghFetch('/gists?per_page=100');
-  const list=await r.json();
-  for(const g of list){ if(g.files&&g.files['gymData.json']) return g.id; } return null; }
-async function createGist(){ const r=await ghFetch('/gists',{method:'POST',body:JSON.stringify({
-  description:'Gym app data', public:false, files:{'gymData.json':{content:payload()}}})});
-  const g=await r.json(); return g.id; }
-async function pushNow(show){ if(!S.token){ if(show)toast('Сначала вставьте токен'); return; }
-  setDot('on');
-  try{ if(!S.gistId) S.gistId=await findGist();
-    if(!S.gistId) S.gistId=await createGist();
-    const r=await ghFetch('/gists/'+S.gistId,{method:'PATCH',
-      body:JSON.stringify({files:{'gymData.json':{content:payload()}}})});
-    if(!r.ok) throw new Error('HTTP '+r.status);
-    setDot('ok'); if(show)toast('Отправлено в облако ✓'); localStorage.setItem(LS,JSON.stringify(S));
-  }catch(e){ setDot('err'); if(show)toast('Ошибка: '+e.message); } }
-async function pullNow(ask){ if(!S.token){ toast('Сначала вставьте токен'); return; }
-  setDot('on');
-  try{ if(!S.gistId) S.gistId=await findGist(); if(!S.gistId){ setDot('ok'); toast('В облаке пока пусто'); return; }
-    const r=await ghFetch('/gists/'+S.gistId); const g=await r.json();
-    const raw=g.files&&g.files['gymData.json']&&g.files['gymData.json'].content;
-    if(!raw){ setDot('ok'); if(!ask)toast('В облаке пока пусто'); return; }
-    const cloud=JSON.parse(raw);
-    const cloudT=cloud._updatedAt||0, localT=S._updatedAt||0;
-    const localHas = S.weights.length||S.log.length||Object.keys(S.exHist).length;
-    if(ask && cloudT<localT && localHas){ setDot('ok'); toast('Облако старее локальных данных — не перезаписывал'); return; }
-    if(ask || !localHas || cloudT>localT){
-      if(localHas && cloudT>localT && !confirm('Облачные данные новее локальных. Загрузить их сюда?')){ setDot('ok'); return; }
-      S.weights=cloud.weights||[]; S.log=cloud.log||[]; S.exW=cloud.exW||{};
-      S.exHist=cloud.exHist||{}; S.setChecks=cloud.setChecks||{}; S.cart=cloud.cart||S.cart;
-      S._updatedAt=Math.max(cloudT,localT); localStorage.setItem(LS,JSON.stringify(S));
-      initRender(); setDot('ok'); toast('Данные загружены из облака ✓');
-    } else { setDot('ok'); if(ask)toast('Локальные данные актуальны'); }
-  }catch(e){ setDot('err'); toast('Ошибка: '+e.message); } }
-function saveToken(){ const v=(document.getElementById('tokenIn').value||'').trim();
-  if(!v.startsWith('gh')){ toast('Токен выглядит неправильно (должен начинаться с ghp_)'); return; }
-  S.token=v; S.gistId=null; save(); setDot('on');
-  pullNow(false).then(()=>pushNow(false)); toast('Токен сохранён, синхронизирую…'); }
-function clearToken(){ if(!confirm('Отвязать облако? Данные на телефоне останутся.'))return;
-  S.token=null; S.gistId=null; save(); setDot(''); toast('Облако отвязано'); }
-
-/* ================== СТАРТ ================== */
-function initRender(){ curDay=localStorage.getItem('gym_lastDay')||detectDay(); renderGym(); renderCart();
-  renderSel(); renderWeight(); renderLog(); renderProgChart();
-  mkSeg('wseg',()=>wPeriod,k=>{wPeriod=k;localStorage.setItem('gym_wPeriod',k);renderWChart();});
-  mkSeg('pseg',()=>pPeriod,k=>{pPeriod=k;localStorage.setItem('gym_pPeriod',k);renderProgChart();});
+function exPoints(name){
+ const m={};
+ (S.logs||[]).forEach(l=>l.items.forEach(it=>{if(it.n===name&&parseFloat(it.w)>0){const w=parseFloat(it.w);m[l.d]=Math.max(m[l.d]||0,w)}}));
+ (S.extra||[]).forEach(x=>{if(x.n===name&&parseFloat(x.w)>0){m[x.d]=Math.max(m[x.d]||0,parseFloat(x.w))}});
+ return Object.keys(m).map(d=>({t:parseDate(d).getTime(),v:m[d]}));
 }
-initRender(); checkLock(); paintTimer();
-if(S.token){ pullNow(false); }
-document.getElementById('wdate').value=today();
-document.getElementById('hxDate').value=today();
+let histEx='';
+function renderHistory(){
+ const names=exNames();
+ if(!histEx||!names.includes(histEx))histEx=names[0]||'';
+ let h='<div class="card"><div class="cardt">Прогресс по упражнению</div><select class="inp" id="histSel">'+names.map(n=>'<option'+(n===histEx?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select><div style="height:10px"></div><div id="hChart"></div><div class="note" style="margin-top:6px">Точки — максимальный вес за день. Записи с дневника и добавленные вручную.</div></div>';
+ h+='<div class="card"><div class="cardt">Добавить вес задним числом</div><select class="inp" id="manEx">'+names.map(n=>'<option'+(n===histEx?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select><div class="row" style="margin-top:8px"><input class="inp" type="date" id="manDate" value="'+todayStr()+'"><input class="inp" id="manKg" inputmode="decimal" placeholder="кг"></div><button class="btn" id="manAddBtn">Добавить</button></div>';
+ h+='<h3 class="sec">Дневник тренировок</h3>';
+ const logs=[...(S.logs||[])].sort((a,b)=>b.d.localeCompare(a.d));
+ h+=logs.length?logs.map(function(l){const day=DAYS.find(x=>x.id===l.day);
+  return '<div class="card"><div class="cardt">'+fmtRus(l.d)+' · '+esc(day?day.title:l.day)+'</div>'+l.items.map(it=>'<div class="jr">'+esc(it.n)+' — '+it.sets+'/'+it.of+' подходов'+(it.w?', '+esc(it.w)+' кг':'')+'</div>').join('')+'</div>';
+ }).join(''):'<div class="card"><div class="note">Пока пусто. Завершай тренировку кнопкой на вкладке «Зал» — запись появится здесь.</div></div>';
+ h+='<h3 class="sec">Данные</h3><div class="card">';
+ h+='<button class="btn sm" id="expJson">Скачать копию (JSON)</button>';
+ h+='<button class="btn sm" id="expDiary">Дневник в CSV</button>';
+ h+='<button class="btn sm" id="expCsvW">Веса в CSV</button>';
+ h+='<button class="btn sm sec" id="restBtn">Восстановить из файла</button>';
+ h+='<input type="file" id="restFile" accept=".json" style="display:none">';
+ h+='<div class="note" style="margin-top:10px">JSON-копия — полная страховка: восстановится на любом устройстве кнопкой выше. CSV открывается в Excel рядом с программой.</div></div>';
+ V.innerHTML=h;
+ drawChart(document.getElementById('hChart'),histEx?exPoints(histEx):[],{});
+ document.getElementById('histSel').onchange=e=>{histEx=e.target.value;renderHistory()};
+ const man=document.getElementById('manEx');if(man)man.value=histEx;
+ document.getElementById('manAddBtn').onclick=()=>{
+  const n=histEx,d=document.getElementById('manDate').value,k=parseFloat(document.getElementById('manKg').value.replace(',','.'));
+  if(!n||!d||!(k>0)){toast('Выбери упражнение, дату и вес');return}
+  S.extra.push({n:n,d:d,w:k});save();mark();renderHistory();toast('Добавлено ✓');
+ };
+ document.getElementById('expJson').onclick=()=>dl('gym-backup.json',JSON.stringify(S),'application/json');
+ document.getElementById('expDiary').onclick=()=>{
+  let c='\ufeffДата;День;Упражнение;Схема;Подходов;Вес кг\n';
+  [...S.logs].sort((a,b)=>a.d.localeCompare(b.d)).forEach(l=>l.items.forEach(it=>{c+=[l.d,l.day,it.n,it.r,it.sets+'/'+it.of,it.w].join(';')+'\n'}));
+  dl('diary.csv',c,'text/csv');
+ };
+ document.getElementById('expCsvW').onclick=()=>{
+  let c='\ufeffДата;Вес кг\n';
+  [...S.weights].sort((a,b)=>a.d.localeCompare(b.d)).forEach(x=>{c+=x.d+';'+x.k+'\n'});
+  dl('weights.csv',c,'text/csv');
+ };
+ document.getElementById('restBtn').onclick=()=>document.getElementById('restFile').click();
+ document.getElementById('restFile').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();r.onload=()=>{try{const data=JSON.parse(r.result);const tok=S.tok;S=Object.assign({},DEF,data);S.tok=tok;save();mark();renderAll();toast('Данные восстановлены ✓')}catch(err){toast('Файл не читается')}};
+  r.readAsText(f);
+ };
+}
+function dl(name,text,type){const b=new Blob([text],{type:type});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove()}
+
+// ================= НАСТРОЙКИ =================
+function renderSettings(){
+ const p=document.getElementById('setPanel');
+ let h='<button class="close" id="setClose">✕</button><h2>⚙️ Настройки</h2>';
+ h+='<div class="card"><div class="cardt">🔒 PIN-код</div>';
+ if(S.pin){h+='<div class="note">PIN установлен. Приложение запрашивает его при открытии.</div><button class="btn sm" id="pinChange">Сменить PIN</button><button class="btn sm sec" id="pinForget">Забыл PIN</button><input class="inp" id="pinNew" type="password" inputmode="numeric" maxlength="4" placeholder="Новый PIN" style="margin-top:8px;max-width:170px">'}
+ else{h+='<div class="note">Задай 4-значный PIN — экран блокировки при открытии приложения.</div><input class="inp" id="pinNew" type="password" inputmode="numeric" maxlength="4" placeholder="PIN (4 цифры)" style="max-width:170px"><button class="btn sm" id="pinSave">Сохранить PIN</button>'}
+ h+='</div>';
+ h+='<div class="card"><div class="cardt">☁️ Синхронизация</div><div class="note">Данные хранятся в приватном GitHub Gist. Токен нужен с правом «gist», остальное не требуется. Токен никуда не отправляется, кроме GitHub.</div><label>Токен (Personal access token, classic)</label><input class="inp" id="tokInp" value="'+esc(S.tok)+'" placeholder="ghp_..." autocomplete="off"><button class="btn" id="tokSave">Сохранить токен и синхронизировать</button><button class="btn sec" id="syncNow">Отправить в облако сейчас</button><div class="statline" id="statLine"></div></div>';
+ h+='<div class="card"><div class="cardt">📦 Резервная копия</div><button class="btn sm sec" id="expJson2">Скачать копию (JSON)</button><button class="btn sm sec" id="restBtn2">Восстановить из файла</button><input type="file" id="restFile2" accept=".json" style="display:none"><div class="note" style="margin-top:8px">Резервную копию лучше скачивать раз в пару недель и хранить в Telefоне/облаке.</div></div>';
+ h+='<div class="card"><div class="note">Данные хранятся в памяти браузера и в приватном Gist. Удаление иконки приложения не удаляет облачную копию; полная очистка Safari — удаляет локальные данные (восстановятся из облака при наличии токена).</div></div>';
+ p.innerHTML=h;
+ setStatus(statText,statCls);
+ document.getElementById('setClose').onclick=()=>p.classList.remove('show');
+ if(S.pin){
+  document.getElementById('pinChange').onclick=()=>{const v=document.getElementById('pinNew').value.trim();if(v.length!==4){toast('Нужны 4 цифры');return}S.pin=pinHash(v);save();toast('PIN изменён ✓')};
+  document.getElementById('pinForget').onclick=()=>{if(confirm('Сбросить PIN и локальные данные? Облачная копия (если настроена) вернёт их после входа с новым токеном.')){const tok=S.tok;S=Object.assign({},DEF);S.tok=tok;save();p.classList.remove('show');renderAll();if(S.tok)bootSync();toast('Сброшено')}};
+ }else{
+  document.getElementById('pinSave').onclick=()=>{const v=document.getElementById('pinNew').value.trim();if(v.length!==4){toast('Нужны 4 цифры');return}S.pin=pinHash(v);save();renderSettings();toast('PIN установлен ✓')};
+ }
+ document.getElementById('tokSave').onclick=async()=>{
+  S.tok=document.getElementById('tokInp').value.trim();save();
+  if(!S.tok){setStatus('Токен не задан','');return}
+  setStatus('Проверяю…','y');
+  try{
+   const g=await findGist();
+   if(g){S.gid=g.id;save();
+    const rem=JSON.parse((g.files['gym-data.json']||{}).content||'{}');
+    const hasLocal=S.weights.length||S.logs.length;
+    if((rem.updatedAt||0)>S.updatedAt&&hasLocal&&confirm('В облаке данные новее локальных. Загрузить их вместо локальных?')){const tok=S.tok;S=Object.assign({},DEF,rem);S.tok=tok;save();renderAll()}
+    else{renderAll()}
+   }
+   await pushCloud();renderAll();
+  }catch(e){setStatus('Ошибка: '+e.message,'r')}
+ };
+ document.getElementById('syncNow').onclick=pushCloud;
+ document.getElementById('expJson2').onclick=()=>dl('gym-backup.json',JSON.stringify(S),'application/json');
+ document.getElementById('restBtn2').onclick=()=>document.getElementById('restFile2').click();
+ document.getElementById('restFile2').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();r.onload=()=>{try{const data=JSON.parse(r.result);const tok=S.tok;S=Object.assign({},DEF,data);S.tok=tok;save();mark();renderAll();toast('Данные восстановлены ✓')}catch(err){toast('Файл не читается')}};
+  r.readAsText(f);
+ };
+}
+let statText='',statCls='';
+const _setStatus=setStatus;setStatus=function(t,c){statText=t;statCls=c;_setStatus(t,c)};
+
+// ================= PIN =================
+function pinHash(v){return (v+'gym-salt').split('').reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7).toString(36)}
+let unlocked=false;
+function renderLock(){if(S.pin&&!unlocked){document.getElementById('lock').classList.add('show')}else{document.getElementById('lock').classList.remove('show')}}
+document.getElementById('pinGo').onclick=()=>{
+ const v=document.getElementById('pinInp').value;
+ if(pinHash(v)===S.pin){unlocked=true;document.getElementById('pinInp').value='';renderLock();renderAll();bootSync()}
+ else{toast('Неверный PIN');document.getElementById('pinInp').value=''}
+};
+document.getElementById('pinInp').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('pinGo').click()});
+document.getElementById('pinForgot').onclick=()=>{
+ if(confirm('Сбросить PIN и локальные данные? Облачная копия (если настроена) вернёт их после входа.')){const tok=S.tok;S=Object.assign({},DEF);S.tok=tok;save();renderLock();renderAll();if(S.tok)bootSync()}
+};
+
+// ================= КАРКАС =================
+function renderAll(){
+ document.querySelectorAll('#tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.tab===curTab));
+ if(curTab==='gym')renderGym();
+ else if(curTab==='food')renderFood();
+ else if(curTab==='basket')renderBasket();
+ else if(curTab==='weight')renderWeight();
+ else renderHistory();
+}
+document.getElementById('tabbar').innerHTML=TABS.map(t=>'<button data-tab="'+t[0]+'"><span class="ic">'+t[1]+'</span>'+t[2]+'</button>').join('');
+document.querySelectorAll('#tabbar button').forEach(b=>b.onclick=()=>{curTab=b.dataset.tab;localStorage.setItem('gym_tab',curTab);renderAll()});
+document.getElementById('gearBtn').onclick=()=>{renderSettings();document.getElementById('setPanel').classList.add('show')};
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),1800)}
+renderAll();renderLock();
 </script>
 </body>
 </html>
